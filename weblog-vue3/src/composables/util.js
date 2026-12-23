@@ -56,5 +56,5 @@ export function highlightKeyword(text, keyword) {
     const escapedText = escapeHtml(text)
     const escapedKeyword = escapeHtml(keyword.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const regex = new RegExp(`(${escapedKeyword})`, 'gi')
-    return escapedText.replace(regex, '<mark class="bg-yellow-200 dark:bg-yellow-600 dark:text-white px-0.5 rounded">$1</mark>')
+    return escapedText.replace(regex, '<mark class="wb-search-mark">$1</mark>')
 }

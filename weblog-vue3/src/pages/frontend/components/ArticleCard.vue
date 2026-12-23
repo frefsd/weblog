@@ -82,11 +82,14 @@ watch(() => props.article.titleImage, () => { coverFailed.value = false })
     place-items: center;
     overflow: hidden;
     aspect-ratio: 1.62;
+    border: 1px solid var(--wb-line);
     border-radius: 6px;
     background:
-        repeating-linear-gradient(118deg, transparent 0 29px, #f8d09b15 30px, transparent 31px 60px),
-        linear-gradient(145deg, #102733, #264552 64%, #6a4536);
-    color: #f1c598;
+        linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
+        linear-gradient(var(--hud-grid-line) 1px, transparent 1px),
+        linear-gradient(145deg, var(--wb-raised), var(--wb-panel) 64%, var(--wb-cyan-soft));
+    background-size: var(--hud-grid-size) var(--hud-grid-size), var(--hud-grid-size) var(--hud-grid-size), auto;
+    color: var(--wb-cyan);
 }
 
 .article-card--lead .article-cover { aspect-ratio: var(--lead-cover-ratio, 3.5); }
@@ -110,6 +113,7 @@ watch(() => props.article.titleImage, () => { coverFailed.value = false })
 .article-card--lead .article-title { font-size: clamp(1.9rem, 3.35vw, 3.05rem); }
 .article-title a,
 .article-category { transition: color 150ms ease; }
+.article-title a { display: inline-flex; align-items: center; min-height: 44px; }
 .article-title a:hover,
 .article-title a:focus-visible,
 .article-category { color: var(--wb-accent); }

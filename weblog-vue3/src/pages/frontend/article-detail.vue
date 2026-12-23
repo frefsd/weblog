@@ -116,10 +116,10 @@ getTags().then(response => { if (response.success) tags.value = response.data ??
 .reading-category,
 .reading-meta span,
 .adjacent-article span { display: inline-flex; align-items: center; gap: 7px; }
-.reading-nav a { min-height: 40px; transition: color 150ms ease; }
+.reading-nav a { min-height: 44px; transition: color 150ms ease; }
 .reading-nav a:hover,
 .reading-category { color: var(--wb-accent); }
-.reading-category { min-height: 36px; font-size: 0.88rem; font-weight: 650; }
+.reading-category { min-height: 44px; font-size: 0.88rem; font-weight: 650; }
 .reading-category:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .reading-nav svg,

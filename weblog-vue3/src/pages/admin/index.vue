@@ -82,18 +82,20 @@ loadStatistics()
     gap: 14px 22px;
     padding: clamp(20px, 3.2vw, 34px);
     background:
-        linear-gradient(90deg, var(--wb-grid) 1px, transparent 1px) 4px 4px / 28px 28px,
-        linear-gradient(var(--wb-grid) 1px, transparent 1px) 4px 4px / 28px 28px,
+        linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px) 4px 4px / var(--hud-grid-size) var(--hud-grid-size),
+        linear-gradient(var(--hud-grid-line) 1px, transparent 1px) 4px 4px / var(--hud-grid-size) var(--hud-grid-size),
         linear-gradient(104deg, var(--wb-panel) 40%, var(--wb-cyan-soft) 100%),
         var(--wb-panel);
     border-left: 3px solid var(--wb-accent);
+    box-shadow: var(--wb-shadow), inset 0 0 32px var(--wb-glow);
 }
 .dashboard-heading h1 { font: 750 clamp(1.8rem, 3.5vw, 2.75rem)/1.15 var(--wb-display); }
 .dashboard-heading p { margin-top: 6px; color: var(--wb-muted); font-size: 0.9rem; }
 .dashboard-heading .wb-action { background: var(--wb-panel); }
 .dashboard-heading .wb-action:hover { background: var(--wb-raised); }
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(9px, 1.25vw, 16px); }
-.metric { padding: 13px 15px 15px; }
+.metric { padding: 13px 15px 15px; border-left: 2px solid var(--metric-color); }
+.metric:hover { border-color: var(--wb-line-strong); box-shadow: var(--wb-shadow), 0 0 14px var(--wb-glow); }
 .tone-accent { --metric-color: var(--wb-accent); }
 .tone-cyan { --metric-color: var(--wb-cyan); }
 .tone-violet { --metric-color: var(--wb-violet); }

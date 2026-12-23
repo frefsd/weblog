@@ -143,9 +143,10 @@ async function accountAction(command) {
     position: sticky;
     top: 0;
     z-index: 50;
-    border-bottom: 1px solid #fff0db25;
-    background: linear-gradient(112deg, #0d202c, var(--wb-nav-bg));
+    border-bottom: 1px solid var(--wb-line-strong);
+    background: linear-gradient(112deg, var(--wb-nav-bg), color-mix(in srgb, var(--wb-nav-bg) 78%, var(--wb-line-strong)));
     color: var(--wb-nav-text);
+    box-shadow: 0 1px 14px var(--wb-glow);
 }
 
 .header-bar {
@@ -165,8 +166,11 @@ async function accountAction(command) {
 }
 
 .site-brand {
+    display: inline-flex;
+    align-items: center;
     justify-self: start;
     max-width: 100%;
+    min-height: 44px;
     color: var(--wb-nav-text);
     font: 700 clamp(1.2rem, 2vw, 1.8rem)/1.2 var(--wb-display);
     transition: color 150ms ease;
@@ -184,7 +188,7 @@ async function accountAction(command) {
     position: relative;
     display: inline-flex;
     align-items: center;
-    min-height: calc(var(--wb-header-height) - 1px);
+    min-height: max(44px, calc(var(--wb-header-height) - 1px));
     padding-inline: clamp(8px, 1.2vw, 17px);
     color: var(--wb-nav-text);
     font: 600 clamp(0.98rem, 1.3vw, 1.18rem)/1.2 var(--wb-display);
@@ -225,7 +229,7 @@ async function accountAction(command) {
 }
 
 .header-icon svg { width: 23px; height: 23px; }
-.header-icon:hover { background: #fff0db14; color: var(--wb-nav-accent); }
+.header-icon:hover { background: var(--wb-nav-hover); color: var(--wb-nav-accent); }
 .site-header :where(.site-brand, .header-link, .header-icon):focus-visible { outline-color: var(--wb-nav-accent); }
 .header-link:focus-visible { outline-offset: -4px; }
 .menu-toggle { display: none; }
@@ -241,13 +245,13 @@ async function accountAction(command) {
         gap: 4px 8px;
         padding: 10px var(--wb-gutter);
         background: var(--wb-nav-bg);
-        border-bottom: 1px solid #fff0db25;
+        border-bottom: 1px solid var(--wb-line-strong);
         box-shadow: 0 14px 24px #0003;
     }
 
     .header-nav.is-open { display: flex; }
     .header-link { min-height: 44px; padding-inline: 14px; border-radius: 6px; }
-    .header-link.is-current { background: #fff0db14; }
+    .header-link.is-current { background: var(--wb-nav-hover); }
     .header-link::after { content: none; }
     .menu-toggle { display: grid; }
 }

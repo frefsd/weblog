@@ -57,10 +57,10 @@ const vHighlight = {
     margin: 1.25em 0;
     overflow-x: auto;
     padding: clamp(0.65em, 2.6vw, 1em);
-    border: 1px solid #314754;
+    border: 1px solid var(--wb-code-border);
     border-radius: 6px;
-    background: #10212a;
-    color: #e4eafa;
+    background: var(--wb-code-bg);
+    color: var(--wb-code-text);
     line-height: 1.65;
     overflow-wrap: normal;
 }

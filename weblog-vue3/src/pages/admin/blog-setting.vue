@@ -145,21 +145,22 @@ const onSubmit = () => {
 .avatar-uploader-container {
     width: 150px;
     height: 150px;
-    border: 1px dashed #d9d9d9;
+    border: 1px dashed var(--wb-line-strong);
     border-radius: 6px;
     cursor: pointer;
     position: relative;
     overflow: hidden;
-    transition: border-color 0.3s;
+    transition: border-color 0.3s, box-shadow 0.3s;
     display: flex;
     /* 使用 flex 布局让内容居中 */
     justify-content: center;
     align-items: center;
-    background-color: #fbfbfb;
+    background-color: var(--wb-raised);
 }
 
 .avatar-uploader-container:hover {
-    border-color: #409EFF;
+    border-color: var(--wb-accent);
+    box-shadow: 0 0 14px var(--wb-glow);
 }
 
 /* 
@@ -177,7 +178,7 @@ const onSubmit = () => {
 /* 上传图标的大小也要和容器匹配 */
 .avatar-uploader-icon {
     font-size: 28px;
-    color: #8c939d;
+    color: var(--wb-cyan);
     width: 100%;
     height: 100%;
     text-align: center;
@@ -188,7 +189,7 @@ const onSubmit = () => {
 /* 提示文字样式 */
 .upload-tip {
     font-size: 12px;
-    color: #909399;
+    color: var(--wb-dim);
     margin-top: 8px;
     line-height: 1.5;
 }

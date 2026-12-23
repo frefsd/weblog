@@ -98,6 +98,6 @@ function closeTabs(command) {
 .admin-tabs :deep(.el-tabs__item:hover) { color: var(--wb-accent); }
 .admin-tabs :deep(.el-tabs__nav-prev),
 .admin-tabs :deep(.el-tabs__nav-next) { line-height: 33px; }
-.tabs-actions { min-height: 33px; width: 34px; border-color: transparent; }
+.tabs-actions { min-height: 44px; width: 44px; border-color: transparent; }
 .tabs-actions svg { width: 14px; }
 </style>

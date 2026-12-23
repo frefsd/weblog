@@ -392,7 +392,8 @@ function stopStreaming() {
     align-items: center;
     gap: 10px;
     padding: 14px clamp(13px, 2.6vw, 27px);
-    border-bottom: 1px solid var(--wb-line);
+    border-bottom: 1px solid var(--wb-line-strong);
+    background: linear-gradient(90deg, var(--wb-panel), var(--wb-raised));
 }
 .chat-header h1 { font: 720 1.1rem/1.25 var(--wb-display); }
 .chat-header p { color: var(--wb-muted); font-size: 0.78rem; }
@@ -416,9 +417,9 @@ function stopStreaming() {
     min-height: 0;
     padding: clamp(12px, 3vw, 26px);
     background:
-        linear-gradient(var(--wb-grid) 1px, transparent 1px) 0 0 / 34px 34px,
-        linear-gradient(90deg, var(--wb-grid) 1px, transparent 1px) 0 0 / 34px 34px,
-        radial-gradient(ellipse at 45% 10%, var(--wb-cyan-soft), transparent 55%),
+        linear-gradient(var(--hud-grid-line) 1px, transparent 1px) 0 0 / var(--hud-grid-size) var(--hud-grid-size),
+        linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px) 0 0 / var(--hud-grid-size) var(--hud-grid-size),
+        radial-gradient(ellipse at 45% 10%, var(--wb-glow), transparent 55%),
         var(--wb-bg);
 }
 .chat-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 15px; overflow-y: auto; }
@@ -437,7 +438,7 @@ function stopStreaming() {
 .message-icon { width: 31px; height: 31px; }
 .message-icon svg { width: 16px; height: 16px; }
 .is-user .message-icon { background: var(--wb-accent-soft); color: var(--wb-accent); border-color: var(--wb-line); }
-.chat-bubble { max-width: min(82%, 680px); min-width: 0; padding: 10px 13px; border: 1px solid var(--wb-line); border-radius: 0 8px 8px; background: var(--wb-panel); overflow-wrap: anywhere; font-size: 0.93rem; }
+.chat-bubble { max-width: min(82%, 680px); min-width: 0; padding: 10px 13px; border: 1px solid var(--wb-line-strong); border-radius: 0 8px 8px; background: var(--wb-panel); box-shadow: 0 0 12px var(--wb-glow); overflow-wrap: anywhere; font-size: 0.93rem; }
 .is-user .chat-bubble { border-radius: 8px 0 8px 8px; background: var(--wb-accent-soft); }
 .chat-bubble.is-error { border-color: var(--el-color-danger); }
 .plain-message { white-space: pre-wrap; }
@@ -450,7 +451,7 @@ function stopStreaming() {
 
 .message-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--wb-line); }
 .message-sources > span { color: var(--wb-muted); font-size: 0.78rem; }
-.chat-composer { flex: none; padding: 12px clamp(12px, 2.7vw, 25px) 8px; border-top: 1px solid var(--wb-line); }
+.chat-composer { flex: none; padding: 12px clamp(12px, 2.7vw, 25px) 8px; border-top: 1px solid var(--wb-line-strong); }
 .composer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .composer-row textarea { width: 100%; resize: none; min-height: 46px; max-height: 120px; padding: 9px 11px; border: 1px solid var(--wb-line); border-radius: 6px; color: var(--wb-text); background: var(--wb-bg); }
 .composer-row textarea::placeholder { color: var(--wb-dim); }

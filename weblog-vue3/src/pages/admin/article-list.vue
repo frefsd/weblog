@@ -565,7 +565,7 @@ const remoteMethod = (query) => {
 
 .el-icon.avatar-uploader-icon {
     font-size: 28px;
-    color: #8c939d;
+    color: var(--wb-cyan);
     width: 178px;
     height: 178px;
     text-align: center;

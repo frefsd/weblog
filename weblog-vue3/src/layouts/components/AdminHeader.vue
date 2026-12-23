@@ -175,11 +175,22 @@ async function handleCommand(command) {
     padding-inline: clamp(12px, 2.4vw, 28px);
 }
 
-.workspace-label { font: 700 1rem/1.1 var(--wb-display); white-space: nowrap; }
+.workspace-label { font: 700 1rem/1.1 var(--wb-display); white-space: nowrap; letter-spacing: 0.02em; }
+.workspace-label::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 9px;
+    border-radius: 50%;
+    background: var(--wb-accent);
+    box-shadow: 0 0 10px var(--wb-nav-accent);
+    vertical-align: 2px;
+}
 .workspace-label:hover { color: var(--wb-accent); }
 .admin-actions { margin-left: auto; min-width: 0; display: flex; align-items: center; gap: 6px; }
-.admin-header .wb-action { min-height: 38px; }
-.admin-header .wb-icon-button { min-height: 38px; width: 38px; }
+.admin-header .wb-action { min-height: 44px; }
+.admin-header .wb-icon-button { min-height: 44px; width: 44px; }
 .admin-account span { max-width: 13ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-account .chevron { width: 11px; }
 .mobile-toggle { display: none; }
@@ -196,7 +207,7 @@ async function handleCommand(command) {
     .visit-link span,
     .admin-account span,
     .admin-account .chevron { display: none; }
-    .admin-header .wb-action { width: 42px; padding: 0; }
+    .admin-header .wb-action { width: 44px; padding: 0; }
 }
 @media (pointer: coarse) {
     .admin-header .wb-icon-button,

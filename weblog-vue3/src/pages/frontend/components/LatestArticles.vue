@@ -100,7 +100,7 @@ loadArticles(1)
     order: 1;
     height: 1px;
     flex: 1;
-    background: color-mix(in srgb, var(--wb-accent) 61%, var(--wb-line));
+    background: linear-gradient(90deg, var(--wb-accent), transparent);
 }
 
 .archive-link {

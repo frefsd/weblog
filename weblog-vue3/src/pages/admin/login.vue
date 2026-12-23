@@ -6,7 +6,6 @@ import { User, Lock } from '@element-plus/icons-vue'
 import { login } from '@/api/admin/user'
 import { showMessage } from '@/composables/util'
 import { setToken } from '@/composables/auth'
-import cityscape from '@/assets/chongqing-night.webp'
 
 const router = useRouter()
 const route = useRoute()
@@ -47,10 +46,12 @@ async function onSubmit() {
 <template>
     <main class="login-page">
         <div class="login-scenery">
-            <img :src="cityscape" alt="" width="1920" height="1080" fetchpriority="high" />
+            <div class="login-grid" aria-hidden="true"></div>
+            <div class="login-scan" aria-hidden="true"></div>
             <RouterLink to="/" class="login-brand">
                 <span><CommandLineIcon aria-hidden="true" /></span> WeBlog
             </RouterLink>
+            <p class="login-caption">SECURE ACCESS · ADMIN CONSOLE</p>
         </div>
 
         <section class="login-content" aria-labelledby="login-title">
@@ -85,28 +86,52 @@ async function onSubmit() {
 .login-scenery {
     position: relative;
     isolation: isolate;
-    background: #162136;
+    overflow: hidden;
+    background: var(--wb-nav-bg);
+    border-right: 1px solid var(--wb-line-strong);
     min-height: 100%;
 }
 
-.login-scenery img,
-.login-scenery::after {
+.login-grid {
     position: absolute;
-    width: 100%;
-    height: 100%;
-    inset: 0;
     z-index: -1;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 65% 70% at 72% 44%, rgba(46, 230, 197, 0.16), transparent 72%),
+        radial-gradient(ellipse 45% 55% at 20% 78%, rgba(85, 200, 232, 0.1), transparent 78%),
+        linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
+        linear-gradient(var(--hud-grid-line) 1px, transparent 1px);
+    background-size: auto, auto, var(--hud-grid-size) var(--hud-grid-size), var(--hud-grid-size) var(--hud-grid-size);
 }
 
-.login-scenery img { object-fit: cover; object-position: 66% center; }
-.login-scenery::after { background: linear-gradient(150deg, #121625b8 0%, #1021323b 56%, #211934a6); content: ""; }
+.login-scan {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 18% 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--wb-accent), transparent);
+    box-shadow: 0 0 18px var(--wb-glow);
+    opacity: 0.65;
+}
+
+.login-scenery::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: 22px;
+    top: 22px;
+    width: 22px;
+    height: 22px;
+    border-top: 2px solid var(--wb-nav-accent);
+    border-right: 2px solid var(--wb-nav-accent);
+}
 
 .login-brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     margin: clamp(20px, 4vw, 50px);
-    color: #fff;
+    color: var(--wb-nav-text);
     font: 730 clamp(1.25rem, 2vw, 1.75rem)/1.2 var(--wb-display);
 }
 
@@ -115,16 +140,25 @@ async function onSubmit() {
     width: 42px;
     height: 42px;
     place-items: center;
-    color: #ffac98;
-    border: 1px solid #ffac9866;
+    color: var(--wb-nav-accent);
+    border: 1px solid var(--wb-line-strong);
     border-radius: 6px;
-    background: #1815278a;
+    background: var(--wb-panel);
+    box-shadow: 0 0 12px var(--wb-glow);
 }
 
 .login-brand svg { width: 23px; height: 23px; }
+.login-caption {
+    position: absolute;
+    left: clamp(20px, 4vw, 50px);
+    bottom: clamp(20px, 4vw, 50px);
+    color: var(--wb-nav-accent);
+    font: 600 0.74rem/1.2 var(--wb-mono);
+    letter-spacing: 0.14em;
+}
 .login-content { display: grid; align-items: center; justify-items: center; padding: clamp(24px, 6vw, 76px); }
 .login-form-wrap { width: min(100%, 400px); }
-.login-back { display: inline-flex; min-height: 38px; align-items: center; gap: 6px; color: var(--wb-dim); font-size: 0.85rem; }
+.login-back { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; color: var(--wb-dim); font-size: 0.85rem; }
 .login-back:hover { color: var(--wb-accent); }
 .login-back svg { width: 16px; height: 16px; }
 .login-form-wrap h1 { font: 750 clamp(2rem, 4.2vw, 3.3rem)/1.28 var(--wb-display); margin: 12px 0 29px; }
@@ -135,7 +169,7 @@ async function onSubmit() {
 
 @media (max-width: 740px) {
     .login-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: 176px 1fr; }
-    .login-scenery img { object-position: 60% 54%; }
+    .login-scenery { border-right: 0; border-bottom: 1px solid var(--wb-line-strong); }
     .login-content { align-items: start; padding-top: 23px; }
 }
 </style>

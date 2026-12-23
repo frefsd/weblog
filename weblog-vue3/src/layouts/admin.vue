@@ -60,8 +60,8 @@ watch(() => route.path, () => { navigationOpen.value = false })
     height: 100vh;
     height: 100dvh;
     align-self: start;
-    border-right: 1px solid var(--wb-line);
-    background: var(--wb-panel);
+    border-right: 1px solid var(--wb-line-strong);
+    background: linear-gradient(180deg, var(--wb-panel), var(--wb-bg));
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -72,8 +72,9 @@ watch(() => route.path, () => { navigationOpen.value = false })
     position: sticky;
     top: 0;
     z-index: 35;
-    background: var(--wb-panel);
-    border-bottom: 1px solid var(--wb-line);
+    background: linear-gradient(90deg, var(--wb-panel), var(--wb-raised));
+    border-bottom: 1px solid var(--wb-line-strong);
+    box-shadow: 0 1px 14px var(--wb-glow);
 }
 
 .admin-workspace {
@@ -104,8 +105,9 @@ watch(() => route.path, () => { navigationOpen.value = false })
     --el-table-current-row-bg-color: var(--wb-accent-soft);
     --el-table-text-color: var(--wb-muted);
     width: 100%;
-    border: 1px solid var(--wb-line);
+    border: 1px solid var(--wb-line-strong);
     border-radius: 7px;
+    box-shadow: 0 0 14px var(--wb-glow);
 }
 
 .admin-workspace .el-table th.el-table__cell {

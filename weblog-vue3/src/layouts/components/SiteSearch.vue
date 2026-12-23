@@ -110,6 +110,9 @@ watch(keyword, (value, _, onCleanup) => {
     gap: 8px;
 }
 
+.search-form :deep(.el-input__wrapper) { min-height: 44px; }
+.search-form .el-button { height: 44px; min-height: 44px; }
+
 .quick-results {
     margin-top: 12px;
     max-height: min(380px, 54dvh);
@@ -136,5 +139,5 @@ watch(keyword, (value, _, onCleanup) => {
 .result-text small,
 .search-hint { color: var(--wb-muted); }
 .search-hint { padding: 10px 0; }
-.view-results { margin-top: 6px; min-height: 40px; padding: 0 10px; color: var(--wb-accent); font-weight: 650; }
+.view-results { margin-top: 6px; min-height: 44px; padding: 0 10px; color: var(--wb-accent); font-weight: 650; }
 </style>

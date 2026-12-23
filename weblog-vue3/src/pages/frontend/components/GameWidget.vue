@@ -40,5 +40,5 @@ function openGame() {
 .game-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 5px; background: var(--wb-accent-soft); color: var(--wb-accent); }
 .game-icon svg { width: 17px; height: 17px; }
 .game-hint { color: var(--wb-muted); font-size: 0.82rem; }
-.game-action { justify-self: start; min-height: 36px; font-size: 0.8rem; }
+.game-action { justify-self: start; min-height: 44px; font-size: 0.8rem; }
 </style>

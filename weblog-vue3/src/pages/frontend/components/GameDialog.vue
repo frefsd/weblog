@@ -307,7 +307,7 @@ function handleClose() {
     border: 1px solid var(--wb-line);
     border-radius: 12px 12px 12px 4px;
     color: var(--wb-text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--wb-shadow);
 }
 
 .bubble-user .bubble-content {
@@ -327,13 +327,13 @@ function handleClose() {
 }
 
 .score-up {
-    color: #22c55e;
-    background: #dcfce7;
+    color: var(--wb-success);
+    background: var(--wb-accent-soft);
 }
 
 .score-down {
-    color: #ef4444;
-    background: #fce7e7;
+    color: var(--wb-danger);
+    background: color-mix(in srgb, var(--wb-danger) 16%, var(--wb-panel));
 }
 
 /* 加载动画 */
@@ -417,7 +417,7 @@ function handleClose() {
     flex-shrink: 0;
     padding-top: 20px;
     padding-bottom: 4px;
-    border-top: 1px solid #f3e8ff;
+    border-top: 1px solid var(--wb-line);
     margin-top: 12px;
 }
 

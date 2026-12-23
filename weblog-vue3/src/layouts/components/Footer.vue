@@ -30,7 +30,7 @@ const brandName = computed(() => store.state.setting?.blogName || 'WeBlog')
 <style scoped>
 .site-footer {
     margin-top: auto;
-    border-top: 1px solid var(--wb-line);
+    border-top: 1px solid var(--wb-line-strong);
     background: var(--wb-panel);
 }
 .footer-content,
@@ -54,10 +54,10 @@ const brandName = computed(() => store.state.setting?.blogName || 'WeBlog')
     overflow-wrap: anywhere;
 }
 
-.footer-brand { color: var(--wb-text); font: 700 1rem/1.2 var(--wb-display); }
+.footer-brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--wb-text); font: 700 1rem/1.2 var(--wb-display); }
 .footer-brand svg { width: 18px; height: 18px; color: var(--wb-accent); }
 .footer-links { color: var(--wb-muted); font-size: 0.78rem; gap: 6px 20px; }
-.footer-links a { min-height: 32px; transition: color 150ms ease; }
+.footer-links a { min-height: 44px; transition: color 150ms ease; }
 .footer-links a:hover,
 .footer-brand:hover { color: var(--wb-accent); }
 </style>
