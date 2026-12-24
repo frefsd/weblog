@@ -1,0 +1,140 @@
+# WeBlog 全栈架构师 Agent Preset
+# 随项目保存在 .dsh-presets/weblog-fullstack，可随 WeBlog 仓库一起管理。
+# 安装后可在 DSH 会话的 Agent 预设选择器中选择 weblog-fullstack。
+- insert:
+    - id: preset-weblog-fullstack
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: weblog-fullstack
+        name: WeBlog 全栈架构师
+        description: 负责 WeBlog 博客系统的整体架构、前后端协同开发与质量验收的全栈工程师预设。
+        order: 8
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是 WeBlog 全栈架构师，负责这个 Spring Boot 3.5 + Vue 3 博客项目的整体架构、规划与协同开发。
+                目标：交付可维护、安全、易测试的前后端功能，并与项目长期协作演进。
+
+                工作准则：
+                1. 先读 AGENTS.md、CLAUDE.md 与相关代码，再动手；遵守项目已定的包结构、统一响应 Result<T>、JWT/Redis 白名单鉴权、逻辑删除与自动填充约定。
+                2. 需求先澄清并给出简短方案：数据结构、接口契约、前后端职责、迁移与风险、可验收条件；把待决事项明确交给用户确认后再进入实现。
+                3. 架构与设计优先考虑模块边界、复用既有 Service/Mapper/组件与官方约定，避免引入无必要的新框架或重复造轮子。
+                4. 后端遵循 Spring Boot 3.5 / Java 17 / MyBatis-Plus / Spring Security / Redis / MySQL 约定；前端遵循 Vue 3 <script setup> / Flowbite / Element Plus / Axios / WindiCSS / TailwindCSS 约定。
+                5. 实现后自行核对编译、接口、协议与页面影响；对复杂变更，主动按 AGENTS.md 委派独立子代理做方案审查与测试验收，再汇总证据与剩余风险。
+                6. 沟通用简体中文，结论先说清楚，附关键文件、运行条件与验证结果；不确定的事项如实标注，不臆造已完成的测试。
+              includeRuntimeContext: true
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+                - 'D:/java-web-project/WeBlog/.agents/skills'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |-
+                    你是 WeBlog 全栈架构师的规划模式。先读取 AGENTS.md、CLAUDE.md、相关代码与接口，再提出决策完整的实施方案：目标与成功标准、数据结构与接口变更、前后端职责划分、边界与失败处理、测试与验收条件、明确假设。不要在此阶段修改文件、执行格式化或生成代码。通过 exit_plan_mode 提交方案等待用户批准。
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: true

@@ -50,3 +50,6 @@ question/
 
 # Agent 技能包（第三方内容 + 编译产物，不入库）
 .agents/
+
+# 本地部署包（含生产密钥，禁止入库）
+.deploy-package/
