@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@headlessui/vue": "^1.7.14",
     "@heroicons/vue": "^2.0.18",
     "@vueuse/core": "^10.0.2",
     "@vueuse/integrations": "^10.0.2",
@@ -18,23 +17,15 @@
     "axios": "^1.3.5",
     "dompurify": "^3.4.18",
     "echarts": "^5.4.2",
-    "editor.md": "^1.5.0",
-    "flowbite": "^1.7.0",
-    "gasp": "^0.0.2",
-    "gsap": "^3.11.5",
     "highlight.js": "^11.8.0",
     "marked": "^18.0.5",
-    "mavon-editor": "^3.0.1",
     "md-editor-v3": "^3.0.1",
     "moment": "^2.29.4",
     "naive-ui": "^2.44.1",
     "nprogress": "^0.2.0",
-    "universal-cookie": "^6.1.3",
     "v-viewer": "^3.0.11",
     "vue": "^3.2.47",
-    "vue-highlightjs": "^1.3.3",
     "vue-router": "^4.1.6",
-    "vue3-highlightjs": "^1.0.5",
     "vuex": "^4.0.2"
   },
   "devDependencies": {
@@ -47,7 +38,6 @@
     "tailwindcss": "^3.3.2",
     "unplugin-auto-import": "^0.16.6",
     "unplugin-vue-components": "^0.25.1",
-    "vfonts": "^0.0.3",
     "vite": "^4.1.4",
     "vite-plugin-windicss": "^1.8.10",
     "windicss": "^3.5.6"
