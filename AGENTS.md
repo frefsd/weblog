@@ -6,11 +6,11 @@ WeBlog 是一个前后端分离的个人博客系统，集成了 AI 智能问答
 
 ## 开发与测试协作
 
-本仓库的功能开发、需求变更和缺陷修复由主会话协调 `weblog-architect` 与 `weblog-test-engineer`。单独的测试、回归或发布验收任务直接委派给 `weblog-test-engineer`。
+本仓库使用 AgentTeams 团队 `weblog-core-team` 协作开发：主会话担任 team-leader（技术领队/项目负责人），另有 `backend-engineer`（后端工程师）与 `frontend-engineer`（UI 前端工程师）两名成员；团队状态位于 `.agent-teams/weblog-core-team/`，启用或重建需用户按 `/agent-teams` 计划审批确认。
 
-1. 先委派 `weblog-architect` 澄清需求和拟定简短方案，补充涉及的数据结构、接口和验收条件。主会话将待决事项与方案提交给用户，收到方案确认后再进入实现。
-2. `weblog-architect` 实现并自查，将已确认的验收条件、改动文件、运行条件和检查结果交回主会话。主会话将交接信息交给 `weblog-test-engineer`，由其独立运行与变更相匹配的自动化、接口或页面测试。
-3. 主会话依据测试证据协调架构师修复已确认范围内的缺陷，再请测试工程师复验。交付结论以全部约定验收通过为准。存在失败或必需测试阻塞时，向用户说明影响、证据和需要满足的前置条件。
+1. team-leader 负责需求澄清、拟定简短方案、明确数据结构/接口契约与验收条件，并将待决事项和方案提交给用户确认后再进入实现。
+2. 契约确定后按职责分派任务：`backend-engineer` 负责后端五模块、数据库与接口实现；`frontend-engineer` 负责 Vue 3 + Naive UI 页面、组件与 API 对接。成员完成任务后自查并回传验收条件、改动文件、运行条件与检查结果。
+3. team-leader 协调前后端联调、核对构建与测试证据，必要时安排成员修复已确认范围内的缺陷并复验。交付结论以全部约定验收通过为准；存在失败或必需测试阻塞时，向用户说明影响、证据和需要满足的前置条件。
 
 ## Tech Stack
 
@@ -79,7 +79,7 @@ WeBlog/
 │
 ├── weblog-server/                   # 主启动模块（聚合所有子模块）
 │   ├── controller/admin/            # 7 个管理员接口（文章/分类/标签/用户/仪表盘/博客设置）
-│   ├── controller/frontend/         # 7 个前台接口（文章/分类/标签/归档/索引/游戏/博客设置）
+│   ├── controller/frontend/         # 6 个前台接口（文章/分类/标签/归档/索引/博客设置）
 │   ├── mapper/                      # 11 个 MyBatis-Plus Mapper
 │   ├── service/                     # 14 个 Service 接口+实现
 │   ├── listener/                    # ArticleDataProviderImpl（为 AI 模块提供文章数据）
@@ -101,7 +101,7 @@ WeBlog/
         │   └── frontend/            # 8 个前台 API 模块（含 chat.js SSE 流式）
         ├── pages/
         │   ├── admin/               # 9 个后台页面（仪表盘/文章/分类/标签/设置/监控日志/告警）
-        │   └── frontend/            # 11 个前台页面（首页/文章详情/归档/搜索/AI 聊天/游戏等）
+        │   └── frontend/            # 前台页面（首页/文章详情/归档/搜索/AI 聊天等）
         ├── layouts/                 # 公共 PublicLayout.vue、后台 admin.vue 与共享组件
         └── components/              # 骨架屏/图表/花瓣动画/MDEditor/FormDrawer 等
 
@@ -196,7 +196,7 @@ npm run build     # → dist/
 
 ## API Security Pattern
 
-- **Public**: `/ai/chat`, `/ai/chat/stream`, `/article/**`, `/category/**`, `/tag/**`, `/archive/**`, `/blog/**`, `/game/**`, `/index/**` — no auth required
+- **Public**: `/ai/chat`, `/ai/chat/stream`, `/article/**`, `/category/**`, `/tag/**`, `/archive/**`, `/blog/**`, `/index/**` — no auth required
 - **Admin**: all other endpoints require JWT authentication + `@PreAuthorize("hasRole('ADMIN')")`
 - **Swagger**: public (`/swagger-ui/**`, `/v3/api-docs/**`)
 

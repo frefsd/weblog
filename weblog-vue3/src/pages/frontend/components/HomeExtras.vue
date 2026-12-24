@@ -3,7 +3,6 @@ import { shallowRef } from 'vue'
 import { getCategories } from '@/api/frontend/category'
 import { getTags } from '@/api/frontend/tag'
 import UserInfoCard from '@/components/UserInfoCard.vue'
-import GameWidget from './GameWidget.vue'
 import TopicLinks from './TopicLinks.vue'
 
 const categories = shallowRef([])
@@ -14,18 +13,17 @@ getTags().then(result => { if (result.success) tags.value = result.data ?? [] })
 </script>
 
 <template>
-    <aside class="home-extras" aria-label="作者、主题与小游戏">
+    <aside class="home-extras" aria-label="作者与主题">
         <UserInfoCard />
         <TopicLinks title="分类" path="/category" :entries="categories" />
         <TopicLinks title="标签" path="/tag" :entries="tags" />
-        <GameWidget />
     </aside>
 </template>
 
 <style scoped>
 .home-extras {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
     gap: clamp(12px, 2vw, 22px);
     margin-top: clamp(28px, 4.5vw, 58px);

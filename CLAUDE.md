@@ -71,7 +71,7 @@ WeBlog/
 │
 ├── weblog-server/                   # 主启动模块（聚合所有子模块）
 │   ├── controller/admin/            # 7 个管理员接口（文章/分类/标签/用户/仪表盘/博客设置）
-│   ├── controller/frontend/         # 7 个前台接口（文章/分类/标签/归档/索引/游戏/博客设置）
+│   ├── controller/frontend/         # 6 个前台接口（文章/分类/标签/归档/索引/博客设置）
 │   ├── mapper/                      # 11 个 MyBatis-Plus Mapper
 │   ├── service/                     # 14 个 Service 接口+实现
 │   ├── listener/                    # ArticleDataProviderImpl（为 AI 模块提供文章数据）
@@ -93,7 +93,7 @@ WeBlog/
         │   └── frontend/            # 8 个前台 API 模块（含 chat.js SSE 流式）
         ├── pages/
         │   ├── admin/               # 9 个后台页面（仪表盘/文章/分类/标签/设置/监控日志/告警）
-        │   └── frontend/            # 11 个前台页面（首页/文章详情/归档/搜索/AI 聊天/游戏等）
+        │   └── frontend/            # 前台页面（首页/文章详情/归档/搜索/AI 聊天等）
         ├── layouts/                 # admin.vue 布局 + Header/Footer/AdminMenu 等组件
         └── components/              # 骨架屏/图表/花瓣动画/MDEditor/FormDrawer 等
 
@@ -188,7 +188,7 @@ npm run build     # → dist/
 
 ## API Security Pattern
 
-- **Public**: `/ai/chat`, `/ai/chat/stream`, `/article/**`, `/category/**`, `/tag/**`, `/archive/**`, `/blog/**`, `/game/**`, `/index/**` — no auth required
+- **Public**: `/ai/chat`, `/ai/chat/stream`, `/article/**`, `/category/**`, `/tag/**`, `/archive/**`, `/blog/**`, `/index/**` — no auth required
 - **Admin**: all other endpoints require JWT authentication + `@PreAuthorize("hasRole('ADMIN')")`
 - **Swagger**: public (`/swagger-ui/**`, `/v3/api-docs/**`)
 

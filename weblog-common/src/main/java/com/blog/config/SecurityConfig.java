@@ -59,7 +59,6 @@ public class SecurityConfig {
                                 "/tag/**",                     // 前台标签接口
                                 "/archive/**",                 // 前台归档接口
                                 "/blog/**",                    // 博客设置接口
-                                "/game/**",                    // 前台游戏接口
                                 "/ai/**",                      // ai聊天接口
                                 "/sitemap.xml",                // 站点地图（搜索引擎抓取，必须匿名可访问）
                                 "/robots.txt"                  // 抓取规则（静态文件，兜底放行）

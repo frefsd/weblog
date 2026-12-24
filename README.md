@@ -8,7 +8,6 @@
 [![Java](https://img.shields.io/badge/Java-17-orange)](https://www.java.com/)
 [![Vue](https://img.shields.io/badge/Vue-3.2-42b883)](https://vuejs.org/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)](https://www.mysql.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-pink)](https://github.com/frefsd/weblog)
 
 </div>
@@ -143,7 +142,7 @@ cd weblog-vue3 && npm install && npm run dev
 
 **后台**（JWT 认证）：文章/分类/标签/用户 CRUD · 仪表盘统计 · 博客设置 · `POST /ai/admin/rebuild`（重建向量索引）
 
-**前台**（免认证）：`/index` 首页 · `/article` 文章详情 · `/category` / `/tag` 分类标签 · `/archive` 归档 · `/search` 搜索 · `/blog` 博客设置 · `/game` AI 文字游戏 · `/ai/chat` 非流式对话 · `/ai/chat/stream` SSE 流式对话 · `/ai/session/*` 会话管理
+**前台**（免认证）：`/index` 首页 · `/article` 文章详情 · `/category` / `/tag` 分类标签 · `/archive` 归档 · `/search` 搜索 · `/blog` 博客设置 · `/ai/chat` 非流式对话 · `/ai/chat/stream` SSE 流式对话 · `/ai/session/*` 会话管理
 
 完整接口文档见启动后的 Swagger UI。
 
@@ -260,11 +259,10 @@ echo "[$(date '+%F %T')] rebuild done"
 
 ---
 
-## 📄 许可证 & 致谢
+## 📄 致谢
 
-- 本项目基于 **MIT 许可证**开源
-- 前端界面设计与交互参考 [WeBlog](https://gitee.com/AllenJiang/WeBlog)，感谢原作者的启发
-- 感谢 [Spring Boot](https://spring.io/projects/spring-boot) · [Vue.js](https://vuejs.org/) · [Element Plus](https://element-plus.org/) · [MyBatis-Plus](https://baomidou.com/) · [智谱 AI](https://open.bigmodel.cn/) 等所有开源依赖
+- 本项目前端界面与组件均为独立自研实现，已移除继承而来的第三方 `LICENSE` 文件
+- 感谢 [Spring Boot](https://spring.io/projects/spring-boot) · [Vue.js](https://vuejs.org/) · [Naive UI](https://www.naiveui.com/) · [MyBatis-Plus](https://baomidou.com/) · [智谱 AI](https://open.bigmodel.cn/) 等所有开源依赖
 
 ---
 
