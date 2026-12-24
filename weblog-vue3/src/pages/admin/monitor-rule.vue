@@ -1,131 +1,86 @@
 <template>
-    <el-card class="border-1">
-        <div>
-            <el-button type="primary" @click="openRuleDialog()">
-                <el-icon class="mr-1">
-                    <Plus />
-                </el-icon>
-                新增规则
-            </el-button>
-        </div>
+    <n-card :bordered="false" size="small">
+        <n-button type="primary" @click="openRuleDialog()">新增规则</n-button>
 
-        <el-table :data="tableData" stripe style="width: 100%" class="mt-4" v-loading="tableLoading">
-            <el-table-column prop="name" label="规则名称" min-width="160" />
-            <el-table-column prop="logLevel" label="监控级别" width="100">
-                <template #default="{ row }">
-                    <el-tag :type="row.logLevel === 'ERROR' ? 'danger' : row.logLevel === 'WARN' ? 'warning' : 'info'"
-                        size="small">
-                        {{ row.logLevel }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column prop="timeWindow" label="时间窗口" width="120">
-                <template #default="{ row }">
-                    {{ row.timeWindow }} 分钟
-                </template>
-            </el-table-column>
-            <el-table-column prop="threshold" label="阈值" width="80">
-                <template #default="{ row }">
-                    <b>{{ row.threshold }}</b> 条
-                </template>
-            </el-table-column>
-            <el-table-column label="状态" width="80">
-                <template #default="{ row }">
-                    <el-switch v-model="row.status" :active-value="1" :inactive-value="0"
-                        @change="(val) => handleStatusChange(row, val)" />
-                </template>
-            </el-table-column>
-            <el-table-column label="更新时间" width="170">
-                <template #default="{ row }">
-                    {{ row.updateTime ? moment(row.updateTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-                </template>
-            </el-table-column>
-            <el-table-column label="操作" width="180">
-                <template #default="scope">
-                    <div class="flex gap-1">
-                    <el-button type="primary" size="small" @click="openRuleDialog(scope.row)">
-                        <el-icon class="mr-1">
-                            <Edit />
-                        </el-icon>
-                        编辑
-                    </el-button>
-                    <el-button type="danger" size="small" @click="deleteRuleSubmit(scope.row)">
-                        <el-icon class="mr-1">
-                            <Delete />
-                        </el-icon>
-                        删除
-                    </el-button>
-                    </div>
-                </template>
-            </el-table-column>
-        </el-table>
-    </el-card>
+        <n-data-table
+            :columns="columns"
+            :data="tableData"
+            :loading="tableLoading"
+            :bordered="false"
+            :single-line="false"
+            striped
+            class="mt-4"
+            :row-key="row => row.id"
+        />
+    </n-card>
 
-    <!-- 新增/编辑规则弹窗 -->
-    <el-dialog v-model="isRuleDialogShow" :title="editingRule ? '编辑告警规则' : '新增告警规则'" width="560px"
-        :show-close="false" draggable>
-        <el-form :model="form" ref="formRef" label-position="top" size="large" :rules="rules">
-            <el-form-item label="规则名称" prop="name">
-                <el-input v-model="form.name" placeholder="例如：错误过多告警" maxlength="20" show-word-limit clearable />
-            </el-form-item>
-            <el-row :gutter="16">
-                <el-col :span="12">
-                    <el-form-item label="监控级别" prop="logLevel">
-                        <el-select v-model="form.logLevel" class="w-full">
-                            <el-option label="ERROR" value="ERROR" />
-                            <el-option label="WARN" value="WARN" />
-                            <el-option label="INFO" value="INFO" />
-                        </el-select>
-                    </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                    <el-form-item label="时间窗口（分钟）" prop="timeWindow">
-                        <el-input-number v-model="form.timeWindow" :min="1" :max="1440" class="w-full" />
-                    </el-form-item>
-                </el-col>
-            </el-row>
-            <el-row :gutter="16">
-                <el-col :span="12">
-                    <el-form-item label="触发阈值" prop="threshold">
-                        <el-input-number v-model="form.threshold" :min="1" :max="99999" class="w-full" />
-                    </el-form-item>
-                </el-col>
-                <el-col :span="12">
-                    <el-form-item label="启用状态">
-                        <div class="flex items-center h-full pt-2">
-                            <el-switch v-model="form.status" :active-value="1" :inactive-value="0" />
-                            <span class="ml-2 text-sm text-gray-500">{{ form.status === 1 ? '已启用' : '已禁用' }}</span>
+    <n-modal
+        v-model:show="isRuleDialogShow"
+        preset="card"
+        :title="editingRule ? '编辑告警规则' : '新增告警规则'"
+        style="width: min(560px, calc(100vw - 32px))"
+        :mask-closable="false"
+    >
+        <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
+            <n-form-item label="规则名称" path="name">
+                <n-input v-model:value="form.name" placeholder="例如：错误过多告警" maxlength="20" show-count clearable />
+            </n-form-item>
+            <n-grid :cols="2" :x-gap="16">
+                <n-gi>
+                    <n-form-item label="监控级别" path="logLevel">
+                        <n-select v-model:value="form.logLevel" :options="levelOptions" />
+                    </n-form-item>
+                </n-gi>
+                <n-gi>
+                    <n-form-item label="时间窗口（分钟）" path="timeWindow">
+                        <n-input-number v-model:value="form.timeWindow" :min="1" :max="1440" class="w-full" />
+                    </n-form-item>
+                </n-gi>
+            </n-grid>
+            <n-grid :cols="2" :x-gap="16">
+                <n-gi>
+                    <n-form-item label="触发阈值" path="threshold">
+                        <n-input-number v-model:value="form.threshold" :min="1" :max="99999" class="w-full" />
+                    </n-form-item>
+                </n-gi>
+                <n-gi>
+                    <n-form-item label="启用状态">
+                        <div class="flex items-center gap-3 min-h-11">
+                            <n-switch v-model:value="form.status" :checked-value="1" :unchecked-value="0" />
+                            <span class="text-sm text-gray-500">{{ form.status === 1 ? '已启用' : '已禁用' }}</span>
                         </div>
-                    </el-form-item>
-                </el-col>
-            </el-row>
-        </el-form>
+                    </n-form-item>
+                </n-gi>
+            </n-grid>
+        </n-form>
         <template #footer>
-            <span class="dialog-footer">
-                <el-button @click="isRuleDialogShow = false">取消</el-button>
-                <el-button type="primary" @click="saveRuleSubmit">保存</el-button>
-            </span>
+            <div class="flex justify-end gap-2">
+                <n-button @click="isRuleDialogShow = false">取消</n-button>
+                <n-button type="primary" @click="saveRuleSubmit">保存</n-button>
+            </div>
         </template>
-    </el-dialog>
+    </n-modal>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, h } from 'vue'
+import { NTag, NSpace, NButton, NSwitch } from 'naive-ui'
 import { getRuleList, saveRule, deleteRule } from '@/api/admin/monitor'
-import { showMessage } from '@/composables/util'
+import { showMessage, showModel } from '@/composables/util'
 import moment from 'moment'
-import { Plus, Edit, Delete } from '@element-plus/icons-vue'
 
 const isRuleDialogShow = ref(false)
 const editingRule = ref(null)
 const formRef = ref(null)
+const levelOptions = ['ERROR', 'WARN', 'INFO'].map(v => ({ label: v, value: v }))
+const levelType = (level) => level === 'ERROR' ? 'error' : level === 'WARN' ? 'warning' : 'default'
 
 const form = reactive({
     name: '',
     logLevel: 'ERROR',
     timeWindow: 5,
     threshold: 5,
-    status: 1
+    status: 1,
 })
 
 const rules = {
@@ -133,61 +88,59 @@ const rules = {
         { required: true, message: '请输入规则名称', trigger: 'blur' },
         { min: 1, max: 20, message: '规则名称长度在 1 到 20 个字符', trigger: 'blur' },
     ],
-    logLevel: [
-        { required: true, message: '请选择监控级别', trigger: 'change' },
-    ],
-    timeWindow: [
-        { required: true, message: '请输入时间窗口', trigger: 'blur' },
-    ],
-    threshold: [
-        { required: true, message: '请输入触发阈值', trigger: 'blur' },
-    ],
+    logLevel: [{ required: true, message: '请选择监控级别', trigger: 'change' }],
+    timeWindow: [{ required: true, type: 'number', message: '请输入时间窗口', trigger: 'blur' }],
+    threshold: [{ required: true, type: 'number', message: '请输入触发阈值', trigger: 'blur' }],
 }
+
+const columns = [
+    { title: '规则名称', key: 'name', minWidth: 160 },
+    { title: '监控级别', key: 'logLevel', width: 100, render: row => h(NTag, { size: 'small', type: levelType(row.logLevel) }, { default: () => row.logLevel }) },
+    { title: '时间窗口', key: 'timeWindow', width: 120, render: row => `${row.timeWindow} 分钟` },
+    { title: '阈值', key: 'threshold', width: 80, render: row => [h('b', null, row.threshold), ' 条'] },
+    { title: '状态', key: 'status', width: 90, render: row => h(NSwitch, { value: row.status, checkedValue: 1, uncheckedValue: 0, 'onUpdate:value': val => handleStatusChange(row, val) }) },
+    { title: '更新时间', key: 'updateTime', width: 170, render: row => row.updateTime ? moment(row.updateTime).format('YYYY-MM-DD HH:mm:ss') : '-' },
+    {
+        title: '操作', key: 'actions', width: 180,
+        render: row => h(NSpace, { size: 6 }, () => [
+            h(NButton, { size: 'small', type: 'primary', onClick: () => openRuleDialog(row) }, { default: () => '编辑' }),
+            h(NButton, { size: 'small', type: 'error', onClick: () => deleteRuleSubmit(row) }, { default: () => '删除' }),
+        ]),
+    },
+]
 
 function openRuleDialog(row) {
     if (row) {
         editingRule.value = row
-        form.name = row.name
-        form.logLevel = row.logLevel
-        form.timeWindow = row.timeWindow
-        form.threshold = row.threshold
-        form.status = row.status
+        Object.assign(form, { name: row.name, logLevel: row.logLevel, timeWindow: row.timeWindow, threshold: row.threshold, status: row.status })
     } else {
         editingRule.value = null
-        form.name = ''
-        form.logLevel = 'ERROR'
-        form.timeWindow = 5
-        form.threshold = 5
-        form.status = 1
+        Object.assign(form, { name: '', logLevel: 'ERROR', timeWindow: 5, threshold: 5, status: 1 })
     }
     isRuleDialogShow.value = true
 }
 
-function saveRuleSubmit() {
-    formRef.value.validate((valid) => {
-        if (!valid) return
+async function saveRuleSubmit() {
+    const { errors } = await formRef.value.validate()
+    if (errors) return
 
-        const data = {
-            name: form.name,
-            logLevel: form.logLevel,
-            timeWindow: form.timeWindow,
-            threshold: form.threshold,
-            status: form.status,
-        }
-        if (editingRule.value) {
-            data.id = editingRule.value.id
-        }
+    const data = {
+        name: form.name,
+        logLevel: form.logLevel,
+        timeWindow: form.timeWindow,
+        threshold: form.threshold,
+        status: form.status,
+    }
+    if (editingRule.value) data.id = editingRule.value.id
 
-        saveRule(data).then((e) => {
-            if (e.success == false) {
-                showMessage(e.message, 'warning', 'message')
-                return
-            }
-            showMessage(editingRule.value ? '更新成功' : '添加成功', 'success', 'message')
-            isRuleDialogShow.value = false
-            getTableData()
-        })
-    })
+    const e = await saveRule(data)
+    if (e.success == false) {
+        showMessage(e.message, 'warning')
+        return
+    }
+    showMessage(editingRule.value ? '更新成功' : '添加成功', 'success')
+    isRuleDialogShow.value = false
+    getTableData()
 }
 
 function handleStatusChange(row, val) {
@@ -213,40 +166,27 @@ function getTableData() {
     tableLoading.value = true
     getRuleList()
         .then((res) => {
-            if (res.success == true) {
-                tableData.value = res.data
-            }
+            if (res.success == true) tableData.value = res.data
         }).finally(() => {
             tableLoading.value = false
         })
 }
 getTableData()
 
-function deleteRuleSubmit(row) {
-    ElMessageBox.confirm(
-        '是否确认要删除该规则?',
-        '提示',
-        {
-            confirmButtonText: '确认',
-            cancelButtonText: '取消',
-            type: 'warning',
+async function deleteRuleSubmit(row) {
+    try {
+        await showModel('是否确认要删除该规则?', 'warning', '提示')
+        const e = await deleteRule(row.id)
+        if (e.success == true) {
+            showMessage('删除成功', 'success')
+            getTableData()
+        } else {
+            showMessage(e.message, 'warning')
         }
-    )
-        .then(() => {
-            deleteRule(row.id).then((e) => {
-                if (e.success == true) {
-                    showMessage('删除成功', 'success')
-                    getTableData()
-                } else {
-                    showMessage(e.message, 'warning')
-                }
-            })
-        })
+    } catch { /* 用户取消 */ }
 }
 </script>
 
 <style scoped>
-.w-full {
-    width: 100%;
-}
+.w-full { width: 100%; }
 </style>

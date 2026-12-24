@@ -54,8 +54,10 @@ loadPage(1)
             <header id="search-results-heading" class="wb-page-heading">
                 <h1 class="wb-section-title">搜索文章</h1>
                 <form class="results-search" role="search" @submit.prevent="submitSearch">
-                    <el-input v-model="query" :prefix-icon="MagnifyingGlassIcon" aria-label="搜索关键词" placeholder="输入标题或摘要关键词" size="large" maxlength="120" clearable />
-                    <el-button type="primary" native-type="submit" size="large" :disabled="!query.trim()">搜索</el-button>
+                    <n-input v-model:value="query" aria-label="搜索关键词" placeholder="输入标题或摘要关键词" size="large" maxlength="120" clearable>
+                        <template #prefix><n-icon :component="MagnifyingGlassIcon" /></template>
+                    </n-input>
+                    <n-button type="primary" attr-type="submit" size="large" :disabled="!query.trim()">搜索</n-button>
                 </form>
             </header>
 
@@ -73,7 +75,7 @@ loadPage(1)
                 <div v-else class="site-article-list">
                     <ArticleCard v-for="article in articles" :key="article.id" :article="article" :keyword="keyword" />
                 </div>
-                <el-pagination v-if="total > size" class="wb-pagination" layout="prev, pager, next" :total="total" :current-page="current" :page-size="size" :pager-count="5" :disabled="state === 'loading'" @current-change="loadPage($event, true)" />
+                <n-pagination v-if="total > size" class="wb-pagination" :page="current" :page-count="Math.ceil(total / size)" :page-slot="5" :disabled="state === 'loading'" @update:page="loadPage($event, true)" />
             </section>
         </main>
     </PublicLayout>
@@ -83,7 +85,7 @@ loadPage(1)
 .search-page { max-width: 1060px; }
 #search-results-heading { scroll-margin-top: calc(var(--wb-header-height) + 14px); }
 .results-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: min(100%, 460px); }
-.results-search :deep(.el-button),
-.results-search :deep(.el-input__wrapper) { min-height: 44px; }
+.results-search :deep(.n-button),
+.results-search :deep(.n-input) { min-height: 44px; }
 .result-count { margin-bottom: 12px; overflow-wrap: anywhere; }
 </style>

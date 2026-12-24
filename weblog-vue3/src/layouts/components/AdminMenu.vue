@@ -63,12 +63,12 @@ const groups = [
 
 <style scoped>
 .admin-menu { padding: 0 12px 18px; }
-.admin-brand { min-height: 66px; display: flex; align-items: center; gap: 10px; padding-inline: 6px; border-bottom: 1px solid var(--wb-line-strong); color: var(--wb-text); }
+.admin-brand { min-height: 66px; display: flex; align-items: center; gap: 10px; padding-inline: 6px; border-bottom: 1px solid var(--wb-line); color: var(--wb-text); }
 .admin-brand strong,
 .admin-brand small { display: block; }
 .admin-brand strong { font: 700 1.15rem/1.1 var(--wb-display); }
-.admin-brand small { margin-top: 2px; color: var(--wb-dim); font: 500 0.7rem/1.2 var(--wb-mono); letter-spacing: 0.08em; }
-.admin-brand-icon { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border: 1px solid color-mix(in srgb, var(--wb-accent) 55%, var(--wb-line)); border-radius: 6px; background: var(--wb-accent-soft); color: var(--wb-accent); box-shadow: 0 0 12px var(--wb-glow); }
+.admin-brand small { margin-top: 2px; color: var(--wb-dim); font-size: 0.7rem; }
+.admin-brand-icon { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 8px; background: var(--wb-accent-soft); color: var(--wb-accent); }
 .admin-brand-icon svg { width: 19px; height: 19px; }
 .menu-group { padding-top: 17px; }
 .menu-group + .menu-group { margin-top: 12px; border-top: 1px solid var(--wb-line); }
@@ -90,7 +90,7 @@ const groups = [
 }
 .menu-link svg { width: 18px; height: 18px; flex: none; }
 .menu-link:hover { color: var(--wb-text); background: var(--wb-raised); }
-.menu-link.menu-current { color: var(--wb-accent); background: var(--wb-accent-soft); border-color: color-mix(in srgb, var(--wb-accent) 35%, var(--wb-line)); box-shadow: 0 0 12px var(--wb-glow); }
+.menu-link.menu-current { color: var(--wb-accent); background: var(--wb-accent-soft); border-color: var(--wb-accent); }
 
 @media (min-width: 861px) {
     .menu-compact { padding-inline: 8px; }

@@ -1,8 +1,8 @@
 <script setup>
-import { shallowRef, watch } from 'vue'
+import { shallowRef, watch, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCookies } from '@vueuse/integrations/useCookies'
-import { ChevronDownIcon } from '@heroicons/vue/24/outline'
+import { ChevronDown, CloseOutline } from '@vicons/ionicons5'
 
 const route = useRoute()
 const router = useRouter()
@@ -42,10 +42,15 @@ function closeTab(path) {
     tabs.value = tabs.value.filter(tab => tab.path !== path)
 }
 
-function closeTabs(command) {
-    if (command === 'others') {
+const actions = [
+    { label: '关闭其他', key: 'others' },
+    { label: '关闭全部', key: 'all' },
+]
+
+function closeTabs(key) {
+    if (key === 'others') {
         tabs.value = tabs.value.filter(tab => tab.path === dashboard.path || tab.path === route.path)
-    } else if (command === 'all') {
+    } else if (key === 'all') {
         tabs.value = [dashboard]
         activate(dashboard.path)
     }
@@ -54,20 +59,31 @@ function closeTabs(command) {
 
 <template>
     <div class="admin-tabs">
-        <el-tabs :model-value="route.path" type="card" @tab-change="activate" @tab-remove="closeTab">
-            <el-tab-pane v-for="tab in tabs" :key="tab.path" :label="tab.title" :name="tab.path" :closable="tab.path !== dashboard.path" />
-        </el-tabs>
-        <el-dropdown trigger="click" @command="closeTabs">
-            <button type="button" class="wb-icon-button tabs-actions" aria-label="管理页面标签" title="管理页面标签">
-                <ChevronDownIcon aria-hidden="true" />
+        <div class="tabs-list" role="tablist">
+            <button
+                v-for="tab in tabs"
+                :key="tab.path"
+                type="button"
+                role="tab"
+                class="tab-item"
+                :class="{ 'is-active': route.path === tab.path }"
+                :aria-selected="route.path === tab.path"
+                @click="activate(tab.path)"
+            >
+                <span>{{ tab.title }}</span>
+                <n-icon
+                    v-if="tab.path !== dashboard.path"
+                    class="tab-close"
+                    :component="CloseOutline"
+                    @click.stop="closeTab(tab.path)"
+                />
             </button>
-            <template #dropdown>
-                <el-dropdown-menu>
-                    <el-dropdown-item command="others">关闭其他</el-dropdown-item>
-                    <el-dropdown-item command="all">关闭全部</el-dropdown-item>
-                </el-dropdown-menu>
-            </template>
-        </el-dropdown>
+        </div>
+        <n-dropdown :options="actions" trigger="click" @select="closeTabs">
+            <button type="button" class="wb-icon-button tabs-actions" aria-label="管理页面标签" title="管理页面标签">
+                <n-icon :component="ChevronDown" />
+            </button>
+        </n-dropdown>
     </div>
 </template>
 
@@ -79,25 +95,42 @@ function closeTabs(command) {
     gap: 10px;
     padding: 6px clamp(12px, 2.4vw, 28px);
     border-top: 1px solid var(--wb-line);
-    background: color-mix(in srgb, var(--wb-bg) 67%, var(--wb-panel));
+    background: var(--wb-raised);
 }
 
-.admin-tabs :deep(.el-tabs) { flex: 1; min-width: 0; }
-.admin-tabs :deep(.el-tabs__header) { margin: 0; height: auto; border: 0; }
-.admin-tabs :deep(.el-tabs__nav) { border: 0; gap: 4px; }
-.admin-tabs :deep(.el-tabs__item) {
-    height: 33px;
-    line-height: 31px;
+.tabs-list {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.tabs-list::-webkit-scrollbar { display: none; }
+
+.tab-item {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
     padding: 0 12px;
     border: 1px solid transparent;
-    border-radius: 5px;
+    border-radius: 6px;
+    background: transparent;
     color: var(--wb-muted);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
-.admin-tabs :deep(.el-tabs__item.is-active) { border-color: var(--wb-line); background: var(--wb-panel); color: var(--wb-accent); }
-.admin-tabs :deep(.el-tabs__item:hover) { color: var(--wb-accent); }
-.admin-tabs :deep(.el-tabs__nav-prev),
-.admin-tabs :deep(.el-tabs__nav-next) { line-height: 33px; }
+.tab-item:hover { color: var(--wb-accent); }
+.tab-item.is-active {
+    border-color: var(--wb-line);
+    background: var(--wb-panel);
+    color: var(--wb-accent);
+}
+.tab-close { font-size: 13px; padding: 2px; border-radius: 4px; }
+.tab-close:hover { background: var(--wb-hover); }
 .tabs-actions { min-height: 44px; width: 44px; border-color: transparent; }
-.tabs-actions svg { width: 14px; }
 </style>

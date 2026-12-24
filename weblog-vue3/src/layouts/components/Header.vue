@@ -21,6 +21,10 @@ const menuButton = ref(null)
 const brandName = computed(() => store.state.setting?.blogName || 'WeBlog')
 const signedIn = computed(() => Boolean(store.state.user?.username))
 const themeLabel = computed(() => isDark.value ? '切换到浅色模式' : '切换到深色模式')
+const accountOptions = [
+    { label: '进入后台', key: 'admin' },
+    { label: '退出登录', key: 'logout' },
+]
 
 const navigation = [
     { to: '/', label: '首页' },
@@ -109,17 +113,16 @@ async function accountAction(command) {
                 <RouterLink v-if="!signedIn" to="/login" class="header-icon" aria-label="登录" title="登录">
                     <ArrowRightOnRectangleIcon aria-hidden="true" />
                 </RouterLink>
-                <el-dropdown v-else trigger="click" popper-class="public-account-menu" @command="accountAction">
+                <n-dropdown
+                    v-else
+                    trigger="click"
+                    :options="accountOptions"
+                    @select="accountAction"
+                >
                     <button type="button" class="header-icon" aria-label="用户菜单" title="用户菜单">
                         <UserCircleIcon aria-hidden="true" />
                     </button>
-                    <template #dropdown>
-                        <el-dropdown-menu>
-                            <el-dropdown-item command="admin">进入后台</el-dropdown-item>
-                            <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
-                        </el-dropdown-menu>
-                    </template>
-                </el-dropdown>
+                </n-dropdown>
                 <button
                     ref="menuButton"
                     type="button"
@@ -143,10 +146,9 @@ async function accountAction(command) {
     position: sticky;
     top: 0;
     z-index: 50;
-    border-bottom: 1px solid var(--wb-line-strong);
-    background: linear-gradient(112deg, var(--wb-nav-bg), color-mix(in srgb, var(--wb-nav-bg) 78%, var(--wb-line-strong)));
-    color: var(--wb-nav-text);
-    box-shadow: 0 1px 14px var(--wb-glow);
+    border-bottom: 1px solid var(--wb-line);
+    background: var(--wb-panel);
+    color: var(--wb-text);
 }
 
 .header-bar {
@@ -171,8 +173,8 @@ async function accountAction(command) {
     justify-self: start;
     max-width: 100%;
     min-height: 44px;
-    color: var(--wb-nav-text);
-    font: 700 clamp(1.2rem, 2vw, 1.8rem)/1.2 var(--wb-display);
+    color: var(--wb-text);
+    font: 700 clamp(1.2rem, 2vw, 1.6rem)/1.2 var(--wb-display);
     transition: color 150ms ease;
 }
 
@@ -182,31 +184,31 @@ async function accountAction(command) {
     white-space: nowrap;
 }
 
-.header-nav { gap: clamp(10px, 2vw, 30px); }
+.header-nav { gap: clamp(6px, 1.6vw, 24px); }
 
 .header-link {
     position: relative;
     display: inline-flex;
     align-items: center;
     min-height: max(44px, calc(var(--wb-header-height) - 1px));
-    padding-inline: clamp(8px, 1.2vw, 17px);
-    color: var(--wb-nav-text);
-    font: 600 clamp(0.98rem, 1.3vw, 1.18rem)/1.2 var(--wb-display);
+    padding-inline: clamp(10px, 1.3vw, 18px);
+    color: var(--wb-muted);
+    font: 600 clamp(0.95rem, 1.2vw, 1.05rem)/1.2 var(--wb-display);
     white-space: nowrap;
     transition: color 150ms ease, background-color 150ms ease;
 }
 
 .site-brand:hover,
 .header-link:hover,
-.header-link.is-current { color: var(--wb-nav-accent); }
+.header-link.is-current { color: var(--wb-accent); }
 
 .header-link::after {
     content: "";
     position: absolute;
-    inset-inline: 8px;
+    inset-inline: 10px;
     bottom: 4px;
     height: 2px;
-    background: var(--wb-nav-accent);
+    background: var(--wb-accent);
     transform: scaleX(0);
     transition: transform 180ms ease;
 }
@@ -223,14 +225,14 @@ async function accountAction(command) {
     height: 44px;
     flex: none;
     place-items: center;
-    border-radius: 5px;
-    color: var(--wb-nav-text);
+    border-radius: 8px;
+    color: var(--wb-muted);
     transition: background-color 150ms ease, color 150ms ease;
 }
 
-.header-icon svg { width: 23px; height: 23px; }
-.header-icon:hover { background: var(--wb-nav-hover); color: var(--wb-nav-accent); }
-.site-header :where(.site-brand, .header-link, .header-icon):focus-visible { outline-color: var(--wb-nav-accent); }
+.header-icon svg { width: 22px; height: 22px; }
+.header-icon:hover { background: var(--wb-raised); color: var(--wb-accent); }
+.site-header :where(.site-brand, .header-link, .header-icon):focus-visible { outline-color: var(--wb-accent); }
 .header-link:focus-visible { outline-offset: -4px; }
 .menu-toggle { display: none; }
 
@@ -244,14 +246,14 @@ async function accountAction(command) {
         flex-wrap: wrap;
         gap: 4px 8px;
         padding: 10px var(--wb-gutter);
-        background: var(--wb-nav-bg);
-        border-bottom: 1px solid var(--wb-line-strong);
-        box-shadow: 0 14px 24px #0003;
+        background: var(--wb-panel);
+        border-bottom: 1px solid var(--wb-line);
+        box-shadow: 0 14px 24px #0002;
     }
 
     .header-nav.is-open { display: flex; }
-    .header-link { min-height: 44px; padding-inline: 14px; border-radius: 6px; }
-    .header-link.is-current { background: var(--wb-nav-hover); }
+    .header-link { min-height: 44px; padding-inline: 14px; border-radius: 8px; }
+    .header-link.is-current { background: var(--wb-accent-soft); }
     .header-link::after { content: none; }
     .menu-toggle { display: grid; }
 }

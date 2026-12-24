@@ -5,13 +5,13 @@
 
 .site-page {
     flex: 1;
-    padding-block: clamp(24px, 4vw, 52px);
+    padding-block: clamp(24px, 4vw, 48px);
 }
 
 .site-split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(230px, 292px);
-    gap: clamp(20px, 3vw, 38px);
+    gap: clamp(20px, 3vw, 36px);
     align-items: start;
 }
 
@@ -22,28 +22,21 @@
 }
 
 .wb-pagination {
-    --el-pagination-button-width: 44px;
-    --el-pagination-button-height: 44px;
-    --el-pagination-button-width-large: 44px;
-    --el-pagination-button-height-large: 44px;
     justify-content: center;
     flex-wrap: wrap;
     margin-top: 24px;
 }
 
-.wb-pagination .el-pager li,
-.wb-pagination.el-pagination .btn-prev,
-.wb-pagination.el-pagination .btn-next {
+/* Naive UI n-pagination 44px 触摸目标 */
+.wb-pagination .n-pagination-item {
     min-width: 44px;
-    height: 44px;
+    min-height: 44px;
     line-height: 44px;
-    font-variant-numeric: tabular-nums;
-    transition: color 160ms ease, border-color 160ms ease;
 }
 
-.wb-pagination .el-pager li.is-active {
-    border: 1px solid var(--wb-line-strong);
-    box-shadow: 0 0 12px var(--wb-glow);
+.wb-pagination .n-pagination-item--button {
+    width: 44px;
+    height: 44px;
 }
 
 @media (max-width: 610px) {
@@ -57,33 +50,11 @@
 }
 
 .wb-panel {
-    position: relative;
     min-width: 0;
     border: 1px solid var(--wb-line);
     border-radius: var(--wb-radius);
     background: var(--wb-panel);
     box-shadow: var(--wb-shadow);
-}
-
-/* HUD 角标 / 精密边框：仅在面板右上角叠加一层细线，不增加 DOM */
-.wb-panel::after {
-    position: absolute;
-    top: -1px;
-    right: -1px;
-    width: var(--hud-corner, 10px);
-    height: var(--hud-corner, 10px);
-    border-top: 2px solid var(--wb-line-strong);
-    border-right: 2px solid var(--wb-line-strong);
-    border-top-right-radius: var(--wb-radius);
-    content: "";
-    pointer-events: none;
-}
-
-.hud-grid {
-    background-image:
-        linear-gradient(90deg, var(--hud-grid-line, var(--wb-grid)) 1px, transparent 1px),
-        linear-gradient(var(--hud-grid-line, var(--wb-grid)) 1px, transparent 1px);
-    background-size: var(--hud-grid-size, 34px) var(--hud-grid-size, 34px);
 }
 
 .wb-section-title {
@@ -101,7 +72,7 @@
     height: 0.88em;
     flex: none;
     background: var(--wb-accent);
-    box-shadow: 0 0 12px var(--wb-glow);
+    border-radius: 2px;
 }
 
 .wb-page-heading {
@@ -112,7 +83,7 @@
     flex-wrap: wrap;
     margin-bottom: 24px;
     padding: 0 0 18px;
-    border-bottom: 1px solid var(--wb-line-strong);
+    border-bottom: 1px solid var(--wb-line);
 }
 
 .wb-page-heading h1 {
@@ -126,22 +97,21 @@
     align-items: center;
     padding: 2px 9px;
     border: 1px solid var(--wb-line);
-    border-radius: 5px;
+    border-radius: 6px;
     background: var(--wb-raised);
     color: var(--wb-muted);
     font-size: 0.8rem;
     font-weight: 550;
     line-height: 1.3;
     overflow-wrap: anywhere;
-    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 
 a.wb-chip:hover,
 button.wb-chip:hover {
     color: var(--wb-accent);
     background: var(--wb-accent-soft);
-    border-color: color-mix(in srgb, var(--wb-accent) 46%, var(--wb-line));
-    box-shadow: 0 0 10px var(--wb-glow);
+    border-color: var(--wb-accent);
 }
 
 .wb-action,
@@ -159,7 +129,7 @@ button.wb-chip:hover {
     font-weight: 650;
     line-height: 1.2;
     cursor: pointer;
-    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
 .wb-action { padding: 0 14px; }
@@ -170,7 +140,7 @@ button.wb-chip:hover {
 
 .wb-action:hover,
 .wb-icon-button:hover {
-    border-color: var(--wb-line-strong);
+    border-color: var(--wb-accent);
     background: var(--wb-raised);
     color: var(--wb-text);
 }
@@ -179,14 +149,12 @@ button.wb-chip:hover {
     border-color: var(--wb-accent);
     background: var(--wb-accent);
     color: var(--wb-accent-ink);
-    box-shadow: 0 0 14px var(--wb-glow);
 }
 
 .wb-action--primary:hover {
     border-color: var(--wb-accent);
-    background: color-mix(in srgb, var(--wb-accent) 88%, var(--wb-text));
+    background: color-mix(in srgb, var(--wb-accent) 88%, #000000);
     color: var(--wb-accent-ink);
-    box-shadow: 0 0 20px var(--wb-glow);
 }
 
 .wb-state {
@@ -208,10 +176,3 @@ button.wb-chip:hover {
     .wb-chip { min-height: 44px; min-width: 44px; justify-content: center; }
 }
 
-.game-dialog-modal {
-    z-index: 99999 !important;
-}
-
-.game-dialog {
-    z-index: 100000 !important;
-}

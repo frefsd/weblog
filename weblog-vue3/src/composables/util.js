@@ -1,32 +1,49 @@
 import nprogress from "nprogress"
+import { getNaiveApi } from './naiveBridge'
+
+function fallbackMessage(message, type = 'success') {
+    if (typeof window === 'undefined') return
+    const el = document.createElement('div')
+    el.textContent = message
+    el.setAttribute('role', 'status')
+    el.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px;background:' +
+        (type === 'error' ? '#d03050;color:#fff' : type === 'warning' ? '#f0a020;color:#fff' : '#18a058;color:#fff')
+    document.body.appendChild(el)
+    setTimeout(() => el.remove(), 3000)
+}
 
 export function notification(message, type = 'success', dangerouslyUseHTMLString = false) {
-    ElNotification({
-        message,
-        type,
-        dangerouslyUseHTMLString,
-        duration: 3000
-    })
+    const api = getNaiveApi().notification
+    if (api) {
+        api[type === 'error' ? 'error' : 'success']({
+            title: type === 'error' ? '错误' : '提示',
+            content: message,
+            duration: 3000,
+        })
+    } else {
+        fallbackMessage(message, type)
+    }
 }
 
 export function showModel(content = '提示内容', type = 'warning', title = '') {
-    return ElMessageBox.confirm(
-        content,
-        title,
-        {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type,
-        }
-    )
+    const api = getNaiveApi().dialog
+    if (api) {
+        return api.warning({
+            title: title || '提示',
+            content,
+            positiveText: '确定',
+            negativeText: '取消',
+        })
+    }
+    return Promise.reject(new Error('对话框尚未就绪'))
 }
 
 export function showMessage(message = '提示内容', type = 'success', customClass = '') {
-    return ElMessage({
-        type: type,
-        message,
-        customClass,
-    })
+    const api = getNaiveApi().message
+    if (api) {
+        return api[type === 'error' ? 'error' : type === 'warning' ? 'warning' : 'success'](message, { duration: 3000 })
+    }
+    return fallbackMessage(message, type)
 }
 
 export function showPageLoading() {

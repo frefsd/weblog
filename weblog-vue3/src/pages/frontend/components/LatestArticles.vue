@@ -78,16 +78,14 @@ loadArticles(1)
             </div>
         </template>
 
-        <el-pagination
+        <n-pagination
             v-if="total > pageSize"
             class="wb-pagination"
-            layout="prev, pager, next"
-            :total="total"
-            :current-page="current"
-            :page-size="pageSize"
-            :pager-count="5"
+            :page="current"
+            :page-count="Math.ceil(total / pageSize)"
+            :page-slot="5"
             :disabled="state === 'loading'"
-            @current-change="loadArticles($event, true)"
+            @update:page="loadArticles($event, true)"
         />
     </section>
 </template>

@@ -1,58 +1,31 @@
 <template>
-    <el-card class="border-1">
-        <el-table :data="tableData" stripe style="width: 100%" v-loading="tableLoading">
-            <el-table-column label="规则名称" min-width="150">
-                <template #default="{ row }">
-                    <b>{{ row.ruleName || row.ruleId }}</b>
-                </template>
-            </el-table-column>
-            <el-table-column prop="logLevel" label="日志级别" width="100">
-                <template #default="{ row }">
-                    <el-tag :type="row.logLevel === 'ERROR' ? 'danger' : row.logLevel === 'WARN' ? 'warning' : 'info'"
-                        size="small">
-                        {{ row.logLevel }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column prop="triggerCount" label="触发数量" width="100">
-                <template #default="{ row }">
-                    <span style="color: var(--el-color-danger); font-weight: 600;">{{ row.triggerCount }}</span>
-                </template>
-            </el-table-column>
-            <el-table-column prop="threshold" label="阈值" width="70">
-                <template #default="{ row }">
-                    {{ row.threshold }}
-                </template>
-            </el-table-column>
-            <el-table-column label="通知状态" width="100">
-                <template #default="{ row }">
-                    <el-tag :type="row.notifyStatus === 1 ? 'success' : 'danger'" size="small">
-                        {{ row.notifyStatus === 1 ? '已通知' : '未通知' }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column prop="errorMessage" label="错误消息" min-width="240" show-overflow-tooltip>
-                <template #default="{ row }">
-                    <span class="text-sm">{{ row.errorMessage || '-' }}</span>
-                </template>
-            </el-table-column>
-            <el-table-column label="触发时间" width="170">
-                <template #default="{ row }">
-                    {{ row.createTime ? moment(row.createTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-                </template>
-            </el-table-column>
-        </el-table>
-
-        <div class="mt-5 flex item-center justify-center">
-            <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]"
-                :small="small" :disabled="disabled" background="true" layout="total, sizes, prev, pager, next, jumper"
-                :total="total" @size-change="handleSizeChange" @current-change="getTableData" />
+    <n-card :bordered="false" size="small">
+        <n-data-table
+            :columns="columns"
+            :data="tableData"
+            :loading="tableLoading"
+            :bordered="false"
+            :single-line="false"
+            striped
+            :row-key="row => row.id"
+        />
+        <div class="mt-5 flex justify-center">
+            <n-pagination
+                :page="current"
+                :page-size="size"
+                :page-count="Math.ceil(total / size)"
+                :page-sizes="[10, 20, 50]"
+                show-size-picker
+                @update:page="getTableData"
+                @update:page-size="handleSizeChange"
+            />
         </div>
-    </el-card>
+    </n-card>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, h } from 'vue'
+import { NTag } from 'naive-ui'
 import { getAlertPageList } from '@/api/admin/monitor'
 import moment from 'moment'
 
@@ -61,6 +34,22 @@ const tableData = ref([])
 const current = ref(1)
 const total = ref(0)
 const size = ref(10)
+
+function levelType(level) {
+    if (level === 'ERROR') return 'error'
+    if (level === 'WARN') return 'warning'
+    return 'default'
+}
+
+const columns = [
+    { title: '规则名称', key: 'ruleName', minWidth: 150, render: row => h('b', null, row.ruleName || row.ruleId) },
+    { title: '日志级别', key: 'logLevel', width: 100, render: row => h(NTag, { size: 'small', type: levelType(row.logLevel) }, { default: () => row.logLevel }) },
+    { title: '触发数量', key: 'triggerCount', width: 100, render: row => h('span', { style: 'color: var(--wb-danger); font-weight:600' }, row.triggerCount) },
+    { title: '阈值', key: 'threshold', width: 70 },
+    { title: '通知状态', key: 'notifyStatus', width: 100, render: row => h(NTag, { size: 'small', type: row.notifyStatus === 1 ? 'success' : 'error' }, { default: () => row.notifyStatus === 1 ? '已通知' : '未通知' }) },
+    { title: '错误消息', key: 'errorMessage', minWidth: 240, ellipsis: { tooltip: true }, render: row => row.errorMessage || '-' },
+    { title: '触发时间', key: 'createTime', width: 170, render: row => row.createTime ? moment(row.createTime).format('YYYY-MM-DD HH:mm:ss') : '-' },
+]
 
 function getTableData() {
     tableLoading.value = true

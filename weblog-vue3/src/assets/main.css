@@ -2,128 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
-:root,
+:root {
+    color-scheme: light;
+    --wb-bg: #f5f7fa;
+    --wb-panel: #ffffff;
+    --wb-raised: #f0f2f5;
+    --wb-hover: #e6eaf0;
+    --wb-line: #e0e3e8;
+    --wb-line-strong: #c7cdd6;
+    --wb-text: #1f2937;
+    --wb-muted: #4b5563;
+    --wb-dim: #6b7280;
+    --wb-accent: #18a058;
+    --wb-accent-soft: #e8f5ee;
+    --wb-accent-ink: #ffffff;
+    --wb-cyan: #2080f0;
+    --wb-cyan-soft: #e8f3ff;
+    --wb-danger: #d03050;
+    --wb-success: #18a058;
+    --wb-warning: #f0a020;
+    --wb-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.04);
+    --wb-radius: 8px;
+    --wb-page-width: 1280px;
+    --wb-gutter: clamp(16px, 3.2vw, 48px);
+    --wb-header-height: 64px;
+    --wb-font: Aptos, "Inter", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --wb-display: Aptos, "Inter", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --wb-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --wb-code-bg: #f6f8fa;
+    --wb-code-border: #d0d7de;
+    --wb-code-text: #24292f;
+}
+
 html.dark {
     color-scheme: dark;
-    --wb-bg: #060b12;
-    --wb-panel: #0b141e;
-    --wb-raised: #101d2a;
-    --wb-hover: #162636;
-    --wb-line: #1c3242;
-    --wb-line-strong: #2a5262;
-    --wb-text: #e6f4f4;
-    --wb-muted: #a6bfc8;
-    --wb-dim: #7e9aa6;
-    --wb-accent: #2ee6c5;
-    --wb-accent-soft: #0e3a39;
-    --wb-accent-ink: #031414;
-    --wb-cyan: #55c8e8;
-    --wb-cyan-soft: #0d2c3a;
-    --wb-violet: #8bb8ff;
-    --wb-yellow: #f0b65b;
-    --wb-danger: #ff6b7a;
-    --wb-success: #2ee6c5;
-    --wb-warning: #f0b65b;
-    --wb-grid: rgba(86, 200, 232, 0.06);
-    --wb-grid-major: rgba(46, 230, 197, 0.1);
-    --wb-glow: rgba(46, 230, 197, 0.18);
-    --wb-overlay: #02060ed1;
-    --wb-shadow: 0 18px 54px #00000066;
-    --wb-nav-bg: #07131c;
-    --wb-nav-text: #e6f4f4;
-    --wb-nav-muted: #a6bfc8;
-    --wb-nav-accent: #2ee6c5;
-    --wb-nav-hover: rgba(46, 230, 197, 0.14);
-    --wb-code-bg: #0d1a26;
-    --wb-code-border: #2a5262;
-    --wb-code-text: #e6f4f4;
-    --wb-page-width: 1416px;
-    --wb-gutter: clamp(16px, 4.25vw, 66px);
-    --wb-header-height: 66px;
-    --wb-radius: 7px;
-    --hud-grid-size: 34px;
-    --hud-grid-line: var(--wb-grid);
-    --hud-corner: 10px;
-    --hud-bezel: 1px solid var(--wb-line-strong);
-    --hud-glow: 0 0 0 1px var(--wb-line-strong), 0 0 16px var(--wb-glow);
-    --wb-focus: 2px solid var(--wb-accent);
-    --wb-font: "Aptos", "Inter", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-    --wb-display: "Bahnschrift", "Aptos Display", "Inter", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-    --wb-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-}
-
-html:not(.dark) {
-    color-scheme: light;
-    --wb-bg: #f4f8f9;
-    --wb-panel: #ffffff;
-    --wb-raised: #e5eff2;
-    --wb-hover: #d7e6ea;
-    --wb-line: #c5d8de;
-    --wb-line-strong: #8eb5bd;
-    --wb-text: #0c2230;
-    --wb-muted: #3c5863;
-    --wb-dim: #4a626c;
-    --wb-accent: #0b6e63;
-    --wb-accent-soft: #d7f1ec;
+    --wb-bg: #101014;
+    --wb-panel: #18181c;
+    --wb-raised: #202026;
+    --wb-hover: #2a2a32;
+    --wb-line: #2e2e36;
+    --wb-line-strong: #3f3f4a;
+    --wb-text: #e8e8e8;
+    --wb-muted: #b0b0ba;
+    --wb-dim: #8c8c98;
+    --wb-accent: #36ad6a;
+    --wb-accent-soft: #163326;
     --wb-accent-ink: #ffffff;
-    --wb-cyan: #075c63;
-    --wb-cyan-soft: #d6ecef;
-    --wb-violet: #4f5fa8;
-    --wb-yellow: #87570c;
-    --wb-danger: #b42338;
-    --wb-success: #0b6e63;
-    --wb-warning: #87570c;
-    --wb-grid: rgba(7, 92, 99, 0.045);
-    --wb-grid-major: rgba(7, 92, 99, 0.08);
-    --wb-glow: rgba(11, 110, 99, 0.1);
-    --wb-overlay: #0c223066;
-    --wb-shadow: 0 18px 54px #0c223018;
-    --wb-nav-bg: #0a1a22;
-    --wb-nav-text: #e6f4f4;
-    --wb-nav-muted: #a6bfc8;
-    --wb-nav-accent: #2ee6c5;
-    --wb-nav-hover: rgba(46, 230, 197, 0.16);
-    --wb-code-bg: #0d1a26;
-    --wb-code-border: #355b68;
-    --wb-code-text: #e6f4f4;
-    --wb-focus: 2px solid var(--wb-accent);
-}
-
-/* Element Plus uses these variables inside body-level popups as well. */
-:root,
-html.dark,
-html:not(.dark) {
-    --el-font-family: var(--wb-font);
-    --el-color-primary: var(--wb-accent);
-    --el-color-primary-light-3: color-mix(in srgb, var(--wb-accent) 82%, var(--wb-panel));
-    --el-color-primary-light-5: color-mix(in srgb, var(--wb-accent) 62%, var(--wb-panel));
-    --el-color-primary-light-7: color-mix(in srgb, var(--wb-accent) 35%, var(--wb-panel));
-    --el-color-primary-light-8: color-mix(in srgb, var(--wb-accent) 22%, var(--wb-panel));
-    --el-color-primary-light-9: var(--wb-accent-soft);
-    --el-color-primary-dark-2: color-mix(in srgb, var(--wb-accent) 88%, #031414);
-    --el-color-success: var(--wb-success);
-    --el-color-warning: var(--wb-warning);
-    --el-color-danger: var(--wb-danger);
-    --el-bg-color: var(--wb-panel);
-    --el-bg-color-page: var(--wb-bg);
-    --el-bg-color-overlay: var(--wb-panel);
-    --el-text-color-primary: var(--wb-text);
-    --el-text-color-regular: var(--wb-muted);
-    --el-text-color-secondary: var(--wb-dim);
-    --el-text-color-placeholder: var(--wb-dim);
-    --el-border-color: var(--wb-line);
-    --el-border-color-light: var(--wb-line);
-    --el-border-color-lighter: var(--wb-line);
-    --el-border-color-extra-light: var(--wb-line);
-    --el-fill-color: var(--wb-raised);
-    --el-fill-color-light: var(--wb-raised);
-    --el-fill-color-lighter: var(--wb-raised);
-    --el-fill-color-extra-light: var(--wb-hover);
-    --el-fill-color-blank: var(--wb-panel);
-    --el-mask-color: var(--wb-overlay);
-    --el-box-shadow-light: var(--wb-shadow);
-    --el-box-shadow: var(--wb-shadow);
-    --el-border-radius-base: 6px;
+    --wb-cyan: #63b3ed;
+    --wb-cyan-soft: #1a2f42;
+    --wb-danger: #e8808b;
+    --wb-success: #36ad6a;
+    --wb-warning: #e5b567;
+    --wb-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    --wb-code-bg: #1c1c22;
+    --wb-code-border: #34343e;
+    --wb-code-text: #e6e6e6;
 }
 
 body {
@@ -157,47 +90,12 @@ body {
 }
 
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-    outline: var(--wb-focus);
+    outline: 2px solid var(--wb-accent);
     outline-offset: 3px;
 }
 
-#nprogress .bar {
-    background: var(--wb-accent);
-    box-shadow: 0 0 12px var(--wb-glow);
-}
-
-#nprogress .peg {
-    box-shadow: 0 0 10px var(--wb-accent);
-}
-
-body .el-button--primary:not(.is-plain):not(.is-link):not(.is-text) {
-    --el-button-text-color: var(--wb-accent-ink);
-    --el-button-hover-text-color: var(--wb-accent-ink);
-    --el-button-active-text-color: var(--wb-accent-ink);
-}
-
-body .el-card {
-    --el-card-border-radius: var(--wb-radius);
-}
-
-body .el-dialog,
-body .el-message-box {
-    max-width: calc(100vw - 32px);
-    border: 1px solid var(--wb-line-strong);
-    border-radius: var(--wb-radius);
-    box-shadow: var(--wb-shadow), 0 0 0 1px var(--wb-glow);
-}
-
-body .el-dialog.is-fullscreen {
-    max-width: none;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-}
-
-body .el-form--inline .el-form-item {
-    max-width: 100%;
-}
+#nprogress .bar { background: var(--wb-accent); }
+#nprogress .peg { box-shadow: 0 0 10px var(--wb-accent); }
 
 .skeleton {
     background: linear-gradient(90deg, var(--wb-raised) 25%, var(--wb-hover) 50%, var(--wb-raised) 75%);

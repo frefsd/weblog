@@ -1,8 +1,8 @@
 <template>
-    <el-dialog v-model="visible" title="💕 哄女友小游戏" :width="dialogWidth"
-        align-center lock-scroll :close-on-click-modal="false" destroy-on-close
-        @closed="handleClose" append-to-body :z-index="99999"
-        modal-class="game-dialog-modal" class="game-dialog">
+    <n-modal v-model:show="visible" preset="card" title="哄女友小游戏"
+        :style="{ width: dialogWidth }"
+        :mask-closable="false"
+        @after-leave="handleClose">
         <div class="game-body">
             <!-- 原谅值进度条 -->
             <div class="meter-section">
@@ -45,25 +45,24 @@
                     <p class="result-title">{{ gameStatus === 'won' ? '恭喜你通关了，你的女朋友已经原谅你了！' : '游戏结束，你的女朋友已经甩了你' }}</p>
                     <p class="result-score">最终原谅值：{{ forgiveness }} / 100</p>
                     <div class="result-actions">
-                        <el-button type="primary" class="restart-btn" @click="restartGame">再来一次</el-button>
-                        <el-button @click="visible = false">关闭</el-button>
+                        <n-button type="primary" class="restart-btn" @click="restartGame">再来一次</n-button>
+                        <n-button @click="visible = false">关闭</n-button>
                     </div>
                 </div>
             </div>
 
             <!-- 输入区域 -->
             <div v-if="gameStatus === 'playing'" class="input-area">
-                <el-input v-model="replyText" placeholder="说点好听的哄哄她..."
-                    :disabled="loading" @keydown.enter.prevent="handleSend" class="game-input" maxlength="500"
-                    show-word-limit>
-                    <template #append>
-                        <el-button :loading="loading" :disabled="!replyText.trim()" @click="handleSend"
-                            class="send-btn">发送</el-button>
-                    </template>
-                </el-input>
+                <div class="game-input-row">
+                    <n-input v-model:value="replyText" placeholder="说点好听的哄哄她..."
+                        :disabled="loading" @keydown.enter.prevent="handleSend" class="game-input" maxlength="500"
+                        show-count />
+                    <n-button :loading="loading" :disabled="!replyText.trim()" @click="handleSend"
+                        class="send-btn">发送</n-button>
+                </div>
             </div>
         </div>
-    </el-dialog>
+    </n-modal>
 </template>
 
 <script setup>
@@ -420,6 +419,8 @@ function handleClose() {
     border-top: 1px solid var(--wb-line);
     margin-top: 12px;
 }
+.game-input-row { display: flex; gap: 8px; align-items: center; }
+.game-input-row .send-btn { flex: none; min-height: 44px; }
 
 .send-btn {
     background: var(--wb-accent) !important;

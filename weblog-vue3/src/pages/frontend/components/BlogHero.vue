@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, shallowRef } from 'vue'
 import { useDocumentVisibility, useIntersectionObserver } from '@vueuse/core'
-import { ArrowDownIcon, PauseIcon, PlayIcon, SparklesIcon } from '@heroicons/vue/24/outline'
+import { ArrowDownIcon, SparklesIcon } from '@heroicons/vue/24/outline'
 
 defineProps({
     introduction: { type: String, default: '' },
@@ -9,10 +9,8 @@ defineProps({
 
 const heroElement = ref(null)
 const heroVisible = shallowRef(true)
-const motionPaused = shallowRef(false)
 const documentVisibility = useDocumentVisibility()
-const shouldPauseMotion = computed(() => motionPaused.value || !heroVisible.value || documentVisibility.value !== 'visible')
-const motionLabel = computed(() => motionPaused.value ? '播放背景动画' : '暂停背景动画')
+const shouldPauseMotion = computed(() => !heroVisible.value || documentVisibility.value !== 'visible')
 
 useIntersectionObserver(heroElement, ([entry]) => {
     heroVisible.value = entry.isIntersecting
@@ -27,12 +25,9 @@ function showArticles() {
 
 <template>
     <section ref="heroElement" class="blog-hero" :class="{ 'is-motion-paused': shouldPauseMotion }" aria-labelledby="blog-headline">
-        <div class="hero-grid" aria-hidden="true"></div>
-        <div class="hero-scan" aria-hidden="true"></div>
-        <div class="hero-beams" aria-hidden="true"></div>
         <div class="site-width hero-content">
-            <p class="hero-eyebrow"><span class="hero-status" aria-hidden="true"></span> SYSTEM ONLINE · AI TECH JOURNAL</p>
-            <h1 id="blog-headline">开发笔记<span>与技术实践</span></h1>
+            <span class="hero-eyebrow">开发笔记 · 技术实践</span>
+            <h1 id="blog-headline">记录技术<span>与成长的每一页</span></h1>
             <p v-if="introduction">{{ introduction }}</p>
             <div class="hero-actions">
                 <a href="#latest-articles" class="hero-action hero-action--primary" @click.prevent="showArticles">
@@ -43,131 +38,51 @@ function showArticles() {
                 </RouterLink>
             </div>
         </div>
-        <div class="hero-corner">
-            <span class="hero-coord">HUD // 31.23°N · 121.47°E</span>
-            <button
-                type="button"
-                class="hero-motion-toggle"
-                :aria-label="motionLabel"
-                :title="motionLabel"
-                @click="motionPaused = !motionPaused"
-            >
-                <PlayIcon v-if="motionPaused" aria-hidden="true" />
-                <PauseIcon v-else aria-hidden="true" />
-            </button>
-        </div>
     </section>
 </template>
 
 <style scoped>
 .blog-hero {
-    --hero-height: clamp(350px, 29vw, 450px);
+    --hero-height: clamp(320px, 27vw, 400px);
     position: relative;
-    isolation: isolate;
     display: grid;
     align-items: center;
     overflow: hidden;
     min-height: var(--hero-height);
-    background: var(--wb-nav-bg);
-    color: var(--wb-nav-text);
-    border-bottom: 1px solid var(--wb-line-strong);
-}
-
-.hero-grid {
-    position: absolute;
-    z-index: -3;
-    inset: 0;
     background:
-        radial-gradient(ellipse 70% 95% at 78% 48%, rgba(46, 230, 197, 0.16), transparent 72%),
-        radial-gradient(ellipse 48% 72% at 18% 22%, rgba(85, 200, 232, 0.1), transparent 78%),
-        linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
-        linear-gradient(var(--hud-grid-line) 1px, transparent 1px);
-    background-size: auto, auto, var(--hud-grid-size) var(--hud-grid-size), var(--hud-grid-size) var(--hud-grid-size);
-    mask-image: linear-gradient(90deg, #000 20%, #000c 100%);
+        radial-gradient(ellipse 60% 80% at 85% 20%, rgba(24, 160, 88, 0.12), transparent 70%),
+        linear-gradient(135deg, var(--wb-panel), var(--wb-bg));
+    color: var(--wb-text);
+    border-bottom: 1px solid var(--wb-line);
 }
 
-.hero-beams {
-    position: absolute;
-    z-index: -2;
-    inset: 0;
-    background:
-        linear-gradient(112deg, transparent 54%, rgba(46, 230, 197, 0.08) 54.2%, transparent 54.5%, transparent 68%, rgba(85, 200, 232, 0.07) 68.2%, transparent 68.5%),
-        linear-gradient(180deg, transparent 0%, rgba(6, 11, 18, 0.12) 58%, rgba(6, 11, 18, 0.75) 100%);
-    pointer-events: none;
-}
-
-.hero-scan {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(180deg, transparent, rgba(46, 230, 197, 0.09) 48%, transparent 52%);
-    height: 32%;
-    opacity: 0.6;
-    pointer-events: none;
-}
-
-.blog-hero::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: 18px;
-    right: var(--wb-gutter);
-    width: 22px;
-    height: 22px;
-    border-top: 2px solid var(--wb-nav-accent);
-    border-right: 2px solid var(--wb-nav-accent);
-    opacity: 0.7;
-    pointer-events: none;
-}
-
-.blog-hero::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(90deg, var(--wb-nav-bg) 0%, transparent 48%, rgba(6, 11, 18, 0.35) 100%);
-    pointer-events: none;
-}
-
-.hero-content { padding-block: clamp(36px, 5vw, 68px); }
+.hero-content { padding-block: clamp(36px, 5vw, 64px); }
 
 .hero-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
     margin-bottom: 14px;
-    color: var(--wb-nav-accent);
-    font: 600 0.74rem/1.2 var(--wb-mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-.hero-status {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--wb-nav-accent);
-    box-shadow: 0 0 10px var(--wb-nav-accent);
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--wb-accent-soft);
+    color: var(--wb-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
 }
 
 .hero-content h1 {
-    max-width: 9em;
-    padding-inline-start: 0.32em;
-    border-inline-start: clamp(4px, 0.52vw, 7px) solid var(--wb-nav-accent);
-    font: 700 clamp(3.15rem, 5.1vw, 5rem)/1.09 var(--wb-display);
-    letter-spacing: 0.015em;
-    overflow-wrap: anywhere;
-    text-shadow: 0 3px 25px #02060e80;
+    max-width: 14em;
+    font: 800 clamp(2.6rem, 4.6vw, 4.2rem)/1.18 var(--wb-display);
+    letter-spacing: -0.02em;
 }
 
-.hero-content h1 span { display: block; }
-.hero-content > p:not(.hero-eyebrow) {
-    max-width: min(33ch, 57%);
+.hero-content h1 span { display: block; color: var(--wb-accent); }
+.hero-content p {
+    max-width: min(36ch, 60%);
     margin-top: 18px;
-    color: var(--wb-nav-muted);
-    font: 500 clamp(1rem, 1.7vw, 1.4rem)/1.65 var(--wb-display);
-    overflow-wrap: anywhere;
-    text-shadow: 0 2px 14px #02060e;
+    color: var(--wb-muted);
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    line-height: 1.7;
 }
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(20px, 2.3vw, 32px); }
@@ -176,97 +91,27 @@ function showArticles() {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-width: clamp(120px, 11vw, 166px);
-    min-height: 46px;
-    padding: 5px 13px;
+    min-width: 132px;
+    min-height: 44px;
+    padding: 6px 16px;
     border: 1px solid var(--wb-line-strong);
-    border-radius: 5px;
-    background: rgba(11, 20, 30, 0.88);
-    color: var(--wb-nav-text);
-    font-size: clamp(0.9rem, 1.2vw, 1rem);
+    border-radius: 8px;
+    background: var(--wb-panel);
+    color: var(--wb-text);
+    font-size: 0.95rem;
     font-weight: 650;
-    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
-
 .hero-action svg { width: 17px; height: 17px; }
-.hero-action:hover { border-color: var(--wb-nav-accent); color: var(--wb-nav-accent); box-shadow: 0 0 14px var(--wb-glow); }
-.hero-action--primary { background: var(--wb-nav-accent); border-color: var(--wb-nav-accent); color: var(--wb-accent-ink); box-shadow: 0 0 18px var(--wb-glow); }
-.hero-action--primary:hover { background: color-mix(in srgb, var(--wb-nav-accent) 82%, #ffffff); color: var(--wb-accent-ink); box-shadow: 0 0 22px var(--wb-glow); }
-.hero-action:focus-visible,
-.hero-motion-toggle:focus-visible { outline-color: var(--wb-nav-accent); }
-
-.hero-corner {
-    position: absolute;
-    right: var(--wb-gutter);
-    bottom: 9px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.hero-coord {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 28px;
-    padding-inline: 8px;
-    border: 1px solid var(--wb-line);
-    border-radius: 4px;
-    background: rgba(7, 19, 28, 0.9);
-    color: var(--wb-nav-muted);
-    font: 500 0.71rem/1.2 var(--wb-mono);
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-}
-
-.hero-motion-toggle {
-    display: none;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    border: 1px solid var(--wb-line-strong);
-    border-radius: 5px;
-    background: rgba(7, 19, 28, 0.9);
-    color: var(--wb-nav-text);
-    cursor: pointer;
-    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.hero-motion-toggle:hover { background: var(--wb-panel); border-color: var(--wb-nav-accent); color: var(--wb-nav-accent); }
-.hero-motion-toggle svg { width: 18px; height: 18px; }
-
-@media (prefers-reduced-motion: no-preference) {
-    .hero-motion-toggle { display: grid; }
-    .hero-scan { animation: hero-scan 9s linear -2s infinite; }
-    .hero-status { animation: status-pulse 2.8s ease-in-out infinite; }
-}
-
-.is-motion-paused .hero-scan,
-.is-motion-paused .hero-status { animation-play-state: paused; }
-
-@keyframes hero-scan {
-    from { transform: translateY(-110%); }
-    to { transform: translateY(420%); }
-}
-
-@keyframes status-pulse {
-    0%, 100% { opacity: 0.55; }
-    50% { opacity: 1; }
-}
+.hero-action:hover { border-color: var(--wb-accent); color: var(--wb-accent); }
+.hero-action--primary { background: var(--wb-accent); border-color: var(--wb-accent); color: var(--wb-accent-ink); }
+.hero-action--primary:hover { background: var(--wb-accent); color: var(--wb-accent-ink); filter: brightness(1.08); }
 
 @media (max-width: 760px) {
-    .blog-hero { --hero-height: clamp(321px, 61vw, 385px); }
-    .hero-grid { mask-image: none; }
-    .blog-hero::after {
-        background: linear-gradient(180deg, rgba(7, 19, 28, 0.12) 0%, rgba(7, 19, 28, 0.75) 100%);
-    }
-    .hero-content { padding-block: 35px 59px; }
-    .hero-content h1 { font-size: clamp(2.52rem, 10.5vw, 4rem); }
-    .hero-content > p:not(.hero-eyebrow) { max-width: 23em; margin-top: 14px; }
-    .hero-actions { gap: 8px; margin-top: 18px; }
-}
-
-@media (pointer: coarse) {
-    .hero-corner { bottom: 5px; }
+    .blog-hero { --hero-height: clamp(300px, 62vw, 360px); }
+    .hero-content { padding-block: 32px 44px; }
+    .hero-content h1 { font-size: clamp(2.25rem, 9.5vw, 3.4rem); }
+    .hero-content p { max-width: 100%; margin-top: 14px; }
+    .hero-actions { gap: 8px; margin-top: 20px; }
 }
 </style>

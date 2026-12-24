@@ -1,19 +1,17 @@
 .public-site .wb-page-heading {
     gap: 12px 24px;
-    margin-bottom: clamp(20px, 3vw, 38px);
-    padding-bottom: clamp(14px, 2vw, 23px);
+    margin-bottom: clamp(20px, 3vw, 36px);
+    padding-bottom: clamp(14px, 2vw, 22px);
 }
 
 .public-site .wb-section-title {
     display: block;
-    font-size: clamp(1.9rem, 3.8vw, 3.3rem);
-    letter-spacing: -0.025em;
+    font-size: clamp(1.9rem, 3.8vw, 3.1rem);
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
 }
 
-.public-site .wb-section-title::before {
-    content: none;
-}
+.public-site .wb-section-title::before { content: none; }
 
 .public-site .site-count {
     color: var(--wb-dim);
@@ -21,10 +19,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.public-site .site-article-list {
-    display: grid;
-    min-width: 0;
-}
+.public-site .site-article-list { display: grid; min-width: 0; }
 
 .public-site :where(a, button, input, textarea, select, [tabindex]):focus-visible,
 .public-search-dialog :where(a, button, input):focus-visible {

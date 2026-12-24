@@ -1,129 +1,124 @@
 <template>
-    <el-card class="admin-filter-card">
-        <el-form class="admin-filters" inline label-position="top" @submit.prevent="getTableData">
-            <el-form-item label="日志级别">
-                <el-select v-model="searchLevel" placeholder="全部级别" clearable class="filter-select">
-                    <el-option label="ERROR" value="ERROR" />
-                    <el-option label="WARN" value="WARN" />
-                    <el-option label="INFO" value="INFO" />
-                </el-select>
-            </el-form-item>
-            <el-form-item label="日志类型">
-                <el-select v-model="searchType" placeholder="全部类型" clearable class="filter-select">
-                    <el-option label="HTTP 请求" value="HTTP_REQUEST" />
-                    <el-option label="外部 API" value="EXTERNAL_API" />
-                    <el-option label="业务日志" value="BUSINESS" />
-                </el-select>
-            </el-form-item>
-            <el-form-item class="filter-actions">
-                <el-button type="primary" native-type="submit" :icon="Search">查询</el-button>
-                <el-button :icon="RefreshRight" @click="reset">重置</el-button>
-                <el-button type="danger" plain :icon="Delete" @click="clearLogs">清空</el-button>
-            </el-form-item>
-        </el-form>
-    </el-card>
+    <n-card :bordered="false" size="small" class="admin-filter-card">
+        <n-form inline label-placement="top" @submit.prevent="getTableData">
+            <n-form-item label="日志级别">
+                <n-select
+                    v-model:value="searchLevel"
+                    :options="levelOptions"
+                    placeholder="全部级别"
+                    clearable
+                    class="filter-select"
+                />
+            </n-form-item>
+            <n-form-item label="日志类型">
+                <n-select
+                    v-model:value="searchType"
+                    :options="typeOptions"
+                    placeholder="全部类型"
+                    clearable
+                    class="filter-select"
+                />
+            </n-form-item>
+            <n-form-item class="filter-actions">
+                <n-space>
+                    <n-button type="primary" attr-type="submit">查询</n-button>
+                    <n-button @click="reset">重置</n-button>
+                    <n-button type="error" quaternary @click="clearLogs">清空</n-button>
+                </n-space>
+            </n-form-item>
+        </n-form>
+    </n-card>
 
-    <el-card class="border-1">
-        <el-table :data="tableData" stripe style="width: 100%" v-loading="tableLoading">
-            <el-table-column type="expand">
-                <template #default="{ row }">
-                    <div class="p-4">
-                        <div class="mb-2">
-                            <span class="monitor-field-label text-sm">错误消息：</span>
-                            <span class="text-red-500 text-sm">{{ row.errorMessage || '-' }}</span>
-                        </div>
-                        <div class="mb-2">
-                            <span class="monitor-field-label text-sm">请求耗时：</span>
-                            <span class="text-sm">{{ row.duration }}ms</span>
-                        </div>
-                        <div v-if="row.stackTrace">
-                            <span class="monitor-field-label text-sm">堆栈跟踪：</span>
-                            <el-input type="textarea" :model-value="row.stackTrace" readonly rows="6" class="mt-1"
-                                style="font-family: monospace; font-size: 12px;" />
-                        </div>
-                    </div>
-                </template>
-            </el-table-column>
-            <el-table-column prop="level" label="级别" width="90">
-                <template #default="{ row }">
-                    <el-tag :type="row.level === 'ERROR' ? 'danger' : row.level === 'WARN' ? 'warning' : 'info'"
-                        size="small">
-                        {{ row.level }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column prop="type" label="类型" width="110">
-                <template #default="{ row }">
-                    <el-tag type="info" size="small">
-                        {{ row.type === 'HTTP_REQUEST' ? 'HTTP请求' : row.type === 'EXTERNAL_API' ? '外部API' : '业务日志' }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column prop="method" label="方法" min-width="220" show-overflow-tooltip>
-                <template #default="{ row }">
-                    <span style="font-family: monospace; font-size: 12px;">{{ row.method }}</span>
-                </template>
-            </el-table-column>
-            <el-table-column prop="uri" label="URI" width="160" show-overflow-tooltip>
-                <template #default="{ row }">
-                    <span style="font-family: monospace; font-size: 12px;">{{ row.uri }}</span>
-                </template>
-            </el-table-column>
-            <el-table-column prop="duration" label="耗时" width="80">
-                <template #default="{ row }">
-                    {{ row.duration }}ms
-                </template>
-            </el-table-column>
-            <el-table-column prop="ip" label="IP" width="140" />
-            <el-table-column label="时间" width="170">
-                <template #default="{ row }">
-                    {{ row.createTime ? moment(row.createTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-                </template>
-            </el-table-column>
-        </el-table>
-
-        <div class="mt-5 flex item-center justify-center">
-            <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]"
-                :small="small" :disabled="disabled" background="true" layout="total, sizes, prev, pager, next, jumper"
-                :total="total" @size-change="handleSizeChange" @current-change="getTableData" />
+    <n-card :bordered="false" size="small">
+        <n-data-table
+            :columns="columns"
+            :data="tableData"
+            :loading="tableLoading"
+            :bordered="false"
+            :single-line="false"
+            striped
+            :row-key="row => row.id"
+            :render-expand="renderExpand"
+        />
+        <div class="mt-5 flex justify-center">
+            <n-pagination
+                :page="current"
+                :page-size="size"
+                :page-count="Math.ceil(total / size)"
+                :page-sizes="[10, 20, 50]"
+                show-size-picker
+                @update:page="getTableData"
+                @update:page-size="handleSizeChange"
+            />
         </div>
-    </el-card>
+    </n-card>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, h } from 'vue'
+import { NTag } from 'naive-ui'
 import { getLogPageList, clearAllLogs } from '@/api/admin/monitor'
-import { showMessage } from '@/composables/util'
+import { showMessage, showModel } from '@/composables/util'
 import moment from 'moment'
-import { Search, RefreshRight, Delete } from '@element-plus/icons-vue'
 
-const searchLevel = ref('')
-const searchType = ref('')
+const searchLevel = ref(null)
+const searchType = ref(null)
+const levelOptions = [
+    { label: 'ERROR', value: 'ERROR' },
+    { label: 'WARN', value: 'WARN' },
+    { label: 'INFO', value: 'INFO' },
+]
+const typeOptions = [
+    { label: 'HTTP 请求', value: 'HTTP_REQUEST' },
+    { label: '外部 API', value: 'EXTERNAL_API' },
+    { label: '业务日志', value: 'BUSINESS' },
+]
+const levelType = (level) => level === 'ERROR' ? 'error' : level === 'WARN' ? 'warning' : 'default'
+const typeLabel = (type) => type === 'HTTP_REQUEST' ? 'HTTP请求' : type === 'EXTERNAL_API' ? '外部API' : '业务日志'
+
+const renderExpand = (row) => h('div', { class: 'p-4 text-sm' }, [
+    h('div', { class: 'mb-2' }, [
+        h('span', { class: 'monitor-field-label' }, '错误消息：'),
+        h('span', { style: 'color: var(--wb-danger)' }, row.errorMessage || '-'),
+    ]),
+    h('div', { class: 'mb-2' }, [
+        h('span', { class: 'monitor-field-label' }, '请求耗时：'),
+        `${row.duration}ms`,
+    ]),
+    row.stackTrace ? h('div', null, [
+        h('span', { class: 'monitor-field-label' }, '堆栈跟踪：'),
+        h('pre', { class: 'mt-1 text-xs' }, row.stackTrace),
+    ]) : null,
+])
+
+const columns = [
+    { type: 'expand', renderExpand },
+    { title: '级别', key: 'level', width: 90, render: row => h(NTag, { size: 'small', type: levelType(row.level) }, { default: () => row.level }) },
+    { title: '类型', key: 'type', width: 110, render: row => h(NTag, { size: 'small' }, { default: () => typeLabel(row.type) }) },
+    { title: '方法', key: 'method', minWidth: 220, ellipsis: { tooltip: true }, render: row => h('span', { style: 'font-family:var(--wb-mono);font-size:12px' }, row.method) },
+    { title: 'URI', key: 'uri', width: 160, ellipsis: { tooltip: true }, render: row => h('span', { style: 'font-family:var(--wb-mono);font-size:12px' }, row.uri) },
+    { title: '耗时', key: 'duration', width: 80, render: row => `${row.duration}ms` },
+    { title: 'IP', key: 'ip', width: 140 },
+    { title: '时间', key: 'createTime', width: 170, render: row => row.createTime ? moment(row.createTime).format('YYYY-MM-DD HH:mm:ss') : '-' },
+]
 
 const reset = () => {
-    searchLevel.value = ''
-    searchType.value = ''
+    searchLevel.value = null
+    searchType.value = null
+    getTableData()
 }
 
-const clearLogs = () => {
-    ElMessageBox.confirm(
-        '清空后将删除所有日志记录，此操作不可恢复，是否确认清空?',
-        '警告',
-        {
-            confirmButtonText: '确认清空',
-            cancelButtonText: '取消',
-            type: 'warning',
+const clearLogs = async () => {
+    try {
+        await showModel('清空后将删除所有日志记录，此操作不可恢复，是否确认清空?', 'warning', '警告')
+        const e = await clearAllLogs()
+        if (e.success == true) {
+            showMessage('日志已清空', 'success')
+            getTableData()
+        } else {
+            showMessage(e.message, 'warning')
         }
-    ).then(() => {
-        clearAllLogs().then((e) => {
-            if (e.success == true) {
-                showMessage('日志已清空', 'success')
-                getTableData()
-            } else {
-                showMessage(e.message, 'warning')
-            }
-        })
-    }).catch(() => { })
+    } catch { /* 用户取消 */ }
 }
 
 const tableLoading = ref(false)
@@ -161,8 +156,5 @@ const handleSizeChange = (e) => {
 
 <style scoped>
 .monitor-field-label { color: var(--wb-muted); }
-
-.search-select {
-    --el-select-width: 140px;
-}
+.filter-select { width: 154px; max-width: 100%; }
 </style>

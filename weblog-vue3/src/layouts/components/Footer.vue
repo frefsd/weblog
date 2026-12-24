@@ -30,7 +30,7 @@ const brandName = computed(() => store.state.setting?.blogName || 'WeBlog')
 <style scoped>
 .site-footer {
     margin-top: auto;
-    border-top: 1px solid var(--wb-line-strong);
+    border-top: 1px solid var(--wb-line);
     background: var(--wb-panel);
 }
 .footer-content,

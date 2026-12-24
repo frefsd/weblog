@@ -1,97 +1,89 @@
 <template>
-    <el-card class="admin-filter-card">
-        <el-form class="admin-filters" inline label-position="top" @submit.prevent="getTableData">
-            <el-form-item label="分类名称">
-                <el-input v-model="searchCategoryName" placeholder="输入关键词" class="filter-input" clearable />
-            </el-form-item>
-            <el-form-item label="创建日期">
-                <el-date-picker v-model="pickDate" type="daterange" range-separator="至"
-                    start-placeholder="开始日期" end-placeholder="结束日期" :shortcuts="shortcuts"
-                    class="filter-date" popper-class="weblog-range-popper" @change="datepickerChange" />
-            </el-form-item>
-            <el-form-item class="filter-actions">
-                <el-button type="primary" native-type="submit" :icon="Search">查询</el-button>
-                <el-button :icon="RefreshRight" @click="reset">重置</el-button>
-            </el-form-item>
-        </el-form>
-    </el-card>
+    <n-card :bordered="false" size="small" class="admin-filter-card">
+        <n-form inline label-placement="top" @submit.prevent="getTableData">
+            <n-form-item label="分类名称">
+                <n-input v-model:value="searchCategoryName" placeholder="输入关键词" class="filter-input" clearable />
+            </n-form-item>
+            <n-form-item label="创建日期">
+                <n-date-picker
+                    v-model:value="pickDate"
+                    type="daterange"
+                    :shortcuts="shortcuts"
+                    class="filter-date"
+                    clearable
+                    @update:value="datepickerChange"
+                />
+            </n-form-item>
+            <n-form-item class="filter-actions">
+                <n-space>
+                    <n-button type="primary" attr-type="submit">查询</n-button>
+                    <n-button @click="reset">重置</n-button>
+                </n-space>
+            </n-form-item>
+        </n-form>
+    </n-card>
 
-    <el-card  class="border-1">
-        <!-- card body -->
-        <!-- 新增按钮 -->
-        <div>
-            <el-button type="primary" @click="isAddCatagoryDialogShow = true">
-                <el-icon class="mr-1">
-                    <Plus />
-                </el-icon>
-                新增</el-button>
+    <n-card :bordered="false" size="small">
+        <n-button type="primary" @click="isAddCatagoryDialogShow = true">新增</n-button>
+
+        <n-data-table
+            :columns="columns"
+            :data="tableData"
+            :loading="tableLoading"
+            :bordered="false"
+            :single-line="false"
+            striped
+            class="mt-4"
+            :row-key="row => row.id"
+        />
+
+        <div class="mt-5 flex justify-center">
+            <n-pagination
+                :page="current"
+                :page-size="size"
+                :page-count="Math.ceil(total / size)"
+                :page-sizes="[10, 20, 50]"
+                show-size-picker
+                @update:page="getTableData"
+                @update:page-size="handleSizeChange"
+            />
         </div>
+    </n-card>
 
-        <el-table :data="tableData" stripe style="width: 100%" class="mt-4" v-loading="tableLoading">
-            <el-table-column prop="name" label="分类名称" width="180">
-
-            </el-table-column>
-            <el-table-column label="创建时间" width="180">
-                <template #default="{ row }">
-                    {{ row.createTime ? moment(row.createTime).format('YYYY-MM-DD HH:mm:ss') : '-' }}
-                </template>
-            </el-table-column> <el-table-column label="操作">
-                <template #default="scope">
-                    <el-button type="danger" size="small" @click="deleteCategorySubmit(scope.row)">
-                        <el-icon class="mr-1">
-                            <Delete />
-                        </el-icon>
-                        删除
-                    </el-button>
-                </template>
-            </el-table-column>
-        </el-table>
-
-        <div class="mt-5 flex item-center justify-center">
-            <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]"
-                :small="small" :disabled="disabled" background="true" layout="total, sizes, prev, pager, next, jumper"
-                :total="total" @size-change="handleSizeChange" @current-change="getTableData" />
-        </div>
-    </el-card>
-
-    <!-- 新增分类 -->
-    <el-dialog v-model="isAddCatagoryDialogShow" title="新增分类" width="480px">
-        <el-form :model="form" ref="formRef" label-position="top" size="large" :rules="rules">
-            <el-form-item label="分类名称" prop="name">
-                <el-input v-model="form.name" autocomplete="off" size="large" maxlength="10" show-word-limit
-                    clearable />
-            </el-form-item>
-        </el-form>
+    <n-modal v-model:show="isAddCatagoryDialogShow" preset="card" title="新增分类" style="width: min(480px, calc(100vw - 32px))">
+        <n-form ref="formRef" :model="form" :rules="rules" label-placement="top">
+            <n-form-item label="分类名称" path="name">
+                <n-input v-model:value="form.name" autocomplete="off" maxlength="10" show-count clearable />
+            </n-form-item>
+        </n-form>
         <template #footer>
-            <span class="dialog-footer">
-                <el-button @click="isAddCatagoryDialogShow = false">取消</el-button>
-                <el-button type="primary" @click="addCategorySubmit">
-                    提交
-                </el-button>
-            </span>
+            <div class="flex justify-end gap-2">
+                <n-button @click="isAddCatagoryDialogShow = false">取消</n-button>
+                <n-button type="primary" @click="addCategorySubmit">提交</n-button>
+            </div>
         </template>
-    </el-dialog>
+    </n-modal>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, h } from 'vue'
+import { NButton, NSpace } from 'naive-ui'
 import { addCategory, getCategoryPageList, deleteCategory } from '@/api/admin/category'
-import { showMessage } from '@/composables/util'
-import moment from 'moment';
-import { Search, RefreshRight } from '@element-plus/icons-vue'
+import { showMessage, showModel } from '@/composables/util'
+import moment from 'moment'
 
 const isAddCatagoryDialogShow = ref(false)
-
 const searchCategoryName = ref('')
-const pickDate = ref('')
-const startDate = reactive({})
-const endDate = reactive({})
+const pickDate = ref(null)
+const startDate = ref(null)
+const endDate = ref(null)
 
 const reset = () => {
-    pickDate.value = ''
+    pickDate.value = null
     startDate.value = null
     endDate.value = null
     searchCategoryName.value = ''
+    getTableData()
 }
 
 const datepickerChange = (range) => {
@@ -100,116 +92,85 @@ const datepickerChange = (range) => {
 }
 
 const shortcuts = [
-    {
-        text: '最近一周',
-        value: () => {
-            const end = new Date()
-            const start = new Date()
-            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
-            return [start, end]
-        },
-    },
-    {
-        text: '最近一个月',
-        value: () => {
-            const end = new Date()
-            const start = new Date()
-            start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-            return [start, end]
-        },
-    },
-    {
-        text: '最近三个月',
-        value: () => {
-            const end = new Date()
-            const start = new Date()
-            start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
-            return [start, end]
-        },
-    },
+    { label: '最近一周', value: () => [Date.now() - 3600 * 1000 * 24 * 7, Date.now()] },
+    { label: '最近一个月', value: () => [Date.now() - 3600 * 1000 * 24 * 30, Date.now()] },
+    { label: '最近三个月', value: () => [Date.now() - 3600 * 1000 * 24 * 90, Date.now()] },
 ]
 
-const form = reactive({
-    name: ''
-})
-
+const form = reactive({ name: '' })
 const formRef = ref(null)
 const rules = {
     name: [
         { required: true, message: '请输入分类名称', trigger: 'blur' },
-        { min: 1, max: 10, message: '分类名称字数要求大于1个字符，小于20个字符', trigger: 'blur' },
-    ]
+        { min: 1, max: 10, message: '分类名称字数要求大于1个字符，小于10个字符', trigger: 'blur' },
+    ],
 }
 
-const addCategorySubmit = () => {
-    addCategory(form).then((e) => {
-        console.log(e)
-        if (e.success == false) {
-            var message = e.message
-            showMessage(message, 'warning', 'message')
-            return
-        }
-
-        showMessage('添加成功', 'success', 'message')
-        isAddCatagoryDialogShow.value = false
-        getTableData()
-    })
+async function addCategorySubmit() {
+    const { errors } = await formRef.value.validate()
+    if (errors) return
+    const e = await addCategory(form)
+    if (e.success == false) {
+        showMessage(e.message, 'warning')
+        return
+    }
+    showMessage('添加成功', 'success')
+    isAddCatagoryDialogShow.value = false
+    form.name = ''
+    getTableData()
 }
 
 const tableLoading = ref(false)
 const tableData = ref([])
-// 当前页码
 const current = ref(1)
 const total = ref(0)
 const size = ref(10)
 
-// 获取分页数据
+const columns = [
+    { title: '分类名称', key: 'name', width: 180 },
+    { title: '创建时间', key: 'createTime', width: 180, render: row => row.createTime ? moment(row.createTime).format('YYYY-MM-DD HH:mm:ss') : '-' },
+    {
+        title: '操作', key: 'actions',
+        render: row => h(NButton, { size: 'small', type: 'error', onClick: () => deleteCategorySubmit(row) }, { default: () => '删除' }),
+    },
+]
+
 function getTableData() {
-    console.log('获取分页数据')
     tableLoading.value = true
-    getCategoryPageList({ current: current.value, size: size.value, startDate: startDate.value, endDate: endDate.value, categoryName: searchCategoryName.value })
-        .then((res) => {
-            if (res.success == true) {
-                tableData.value = res.data.records
-                current.value = res.data.current
-                total.value = res.data.total
-                size.value = res.data.size
-            }
-        }).finally(() => {
-            tableLoading.value = false
-        })
+    getCategoryPageList({
+        current: current.value,
+        size: size.value,
+        startDate: startDate.value,
+        endDate: endDate.value,
+        categoryName: searchCategoryName.value,
+    }).then((res) => {
+        if (res.success == true) {
+            tableData.value = res.data.records
+            current.value = res.data.current
+            total.value = res.data.total
+            size.value = res.data.size
+        }
+    }).finally(() => {
+        tableLoading.value = false
+    })
 }
 getTableData()
 
 const handleSizeChange = (e) => {
-    console.log('选择的页码' + e)
     size.value = e
     getTableData()
 }
 
-const deleteCategorySubmit = (row) => {
-    ElMessageBox.confirm(
-        '是否确认要删除该分类?',
-        '提示',
-        {
-            confirmButtonText: '确认',
-            cancelButtonText: '取消',
-            type: 'warning',
+async function deleteCategorySubmit(row) {
+    try {
+        await showModel('是否确认要删除该分类?', 'warning', '提示')
+        const e = await deleteCategory(row.id)
+        if (e.success == true) {
+            showMessage('删除成功', 'success')
+            getTableData()
+        } else {
+            showMessage(e.message, 'warning')
         }
-    )
-        .then(() => {
-            deleteCategory(row.id).then((e) => {
-                if (e.success == true) {
-                    showMessage('删除成功', 'success')
-                    getTableData()
-                } else {
-                    let message = e.message
-                    showMessage(message, 'warning')
-                }
-            })
-
-        })
+    } catch { /* 用户取消 */ }
 }
 </script>
-
-<style></style>

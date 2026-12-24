@@ -83,7 +83,7 @@ loadRelated().then(result => { if (result.success) entries.value = result.data ?
                 <div v-else class="site-article-list">
                     <ArticleCard v-for="article in articles" :key="article.id" :article="article" />
                 </div>
-                <el-pagination v-if="total > pageSize" class="wb-pagination" layout="prev, pager, next" :total="total" :current-page="current" :page-size="pageSize" :pager-count="5" :disabled="state === 'loading'" @current-change="loadPage($event, true)" />
+                <n-pagination v-if="total > pageSize" class="wb-pagination" :page="current" :page-count="Math.ceil(total / pageSize)" :page-slot="5" :disabled="state === 'loading'" @update:page="loadPage($event, true)" />
             </section>
 
             <aside class="site-rail" aria-label="作者与相关主题">

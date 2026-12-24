@@ -64,19 +64,21 @@ watch(keyword, (value, _, onCleanup) => {
 </script>
 
 <template>
-    <el-dialog
-        :model-value="modelValue"
-        class="public-search-dialog"
+    <n-modal
+        :show="modelValue"
+        preset="card"
         title="搜索文章"
-        width="560px"
-        top="min(13vh, 100px)"
-        append-to-body
-        @update:model-value="emit('update:modelValue', $event)"
-        @opened="input?.focus()"
+        class="public-search-dialog"
+        style="width: min(560px, calc(100vw - 32px))"
+        :mask-closable="true"
+        @update:show="emit('update:modelValue', $event)"
+        @after-enter="input?.focus()"
     >
         <form class="search-form" role="search" @submit.prevent="viewResults">
-            <el-input ref="input" v-model="query" :prefix-icon="MagnifyingGlassIcon" placeholder="输入标题或摘要关键词" aria-label="搜索关键词" maxlength="120" size="large" clearable />
-            <el-button type="primary" native-type="submit" size="large" :disabled="!keyword">搜索</el-button>
+            <n-input ref="input" v-model:value="query" placeholder="输入标题或摘要关键词" aria-label="搜索关键词" maxlength="120" size="large" clearable>
+                <template #prefix><n-icon :component="MagnifyingGlassIcon" /></template>
+            </n-input>
+            <n-button type="primary" attr-type="submit" size="large" :disabled="!keyword">搜索</n-button>
         </form>
 
         <div v-if="keyword" class="quick-results" :aria-busy="loading">
@@ -100,7 +102,7 @@ watch(keyword, (value, _, onCleanup) => {
                 <button type="button" class="view-results" @click="viewResults">查看 {{ total }} 条结果</button>
             </template>
         </div>
-    </el-dialog>
+    </n-modal>
 </template>
 
 <style scoped>
@@ -110,8 +112,8 @@ watch(keyword, (value, _, onCleanup) => {
     gap: 8px;
 }
 
-.search-form :deep(.el-input__wrapper) { min-height: 44px; }
-.search-form .el-button { height: 44px; min-height: 44px; }
+.search-form :deep(.n-input) { min-height: 44px; }
+.search-form .n-button { height: 44px; min-height: 44px; }
 
 .quick-results {
     margin-top: 12px;

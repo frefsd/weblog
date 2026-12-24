@@ -23,6 +23,10 @@ const { isDark, toggleTheme } = useTheme()
 const themeLabel = computed(() => isDark.value ? '切换到浅色模式' : '切换到深色模式')
 const fullscreenLabel = computed(() => isFullscreen.value ? '退出全屏' : '全屏')
 const username = computed(() => store.state.user?.username || '')
+const accountOptions = [
+    { label: '修改密码', key: 'updatePassword' },
+    { label: '退出登录', key: 'logout' },
+]
 const dialogOpen = shallowRef(false)
 const saving = shallowRef(false)
 const formRef = ref(null)
@@ -39,8 +43,8 @@ function refresh() {
 
 async function savePassword() {
     if (saving.value) return
-    const valid = await formRef.value.validate().catch(() => false)
-    if (!valid || saving.value) return
+    const { errors } = await formRef.value.validate()
+    if (errors || saving.value) return
     if (form.newPassword !== form.rePassword) {
         showMessage('两次输入的密码不一致', 'warning')
         return
@@ -127,43 +131,39 @@ async function handleCommand(command) {
                 <SunIcon v-if="isDark" aria-hidden="true" />
                 <MoonIcon v-else aria-hidden="true" />
             </button>
-            <el-dropdown trigger="click" @command="handleCommand">
+            <n-dropdown trigger="click" :options="accountOptions" @select="handleCommand">
                 <button type="button" class="wb-action admin-account" aria-label="账号设置" title="账号设置">
                     <UserCircleIcon aria-hidden="true" />
                     <span>{{ username || '账号' }}</span>
                     <ChevronDownIcon class="chevron" aria-hidden="true" />
                 </button>
-                <template #dropdown>
-                    <el-dropdown-menu>
-                        <el-dropdown-item command="updatePassword">修改密码</el-dropdown-item>
-                        <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
-                    </el-dropdown-menu>
-                </template>
-            </el-dropdown>
+            </n-dropdown>
         </div>
     </header>
 
-    <el-dialog v-model="dialogOpen" title="修改密码" width="480px" append-to-body @closed="resetPasswordForm">
-        <el-form ref="formRef" :rules="rules" :model="form" label-position="top" @submit.prevent="savePassword">
-            <el-form-item label="用户名">
-                <el-input :model-value="username" disabled autocomplete="username" />
-            </el-form-item>
-            <el-form-item label="当前密码" prop="oldPassword">
-                <el-input v-model="form.oldPassword" type="password" autocomplete="current-password" show-password />
-            </el-form-item>
-            <el-form-item label="新密码" prop="newPassword">
-                <el-input v-model="form.newPassword" type="password" autocomplete="new-password" show-password />
-            </el-form-item>
-            <el-form-item label="确认密码" prop="rePassword">
-                <el-input v-model="form.rePassword" type="password" autocomplete="new-password" show-password />
-            </el-form-item>
+    <n-modal v-model:show="dialogOpen" preset="card" title="修改密码" style="width: min(480px, calc(100vw - 32px))" @after-leave="resetPasswordForm">
+        <n-form ref="formRef" :rules="rules" :model="form" label-placement="top" @submit.prevent="savePassword">
+            <n-form-item label="用户名">
+                <n-input :value="username" disabled autocomplete="username" />
+            </n-form-item>
+            <n-form-item label="当前密码" path="oldPassword">
+                <n-input v-model:value="form.oldPassword" type="password" autocomplete="current-password" show-password-on="click" />
+            </n-form-item>
+            <n-form-item label="新密码" path="newPassword">
+                <n-input v-model:value="form.newPassword" type="password" autocomplete="new-password" show-password-on="click" />
+            </n-form-item>
+            <n-form-item label="确认密码" path="rePassword">
+                <n-input v-model:value="form.rePassword" type="password" autocomplete="new-password" show-password-on="click" />
+            </n-form-item>
             <button type="submit" class="sr-only" tabindex="-1">保存密码</button>
-        </el-form>
+        </n-form>
         <template #footer>
-            <el-button @click="dialogOpen = false">取消</el-button>
-            <el-button type="primary" :loading="saving" @click="savePassword">保存密码</el-button>
+            <div class="flex justify-end gap-2">
+                <n-button @click="dialogOpen = false">取消</n-button>
+                <n-button type="primary" :loading="saving" @click="savePassword">保存密码</n-button>
+            </div>
         </template>
-    </el-dialog>
+    </n-modal>
 </template>
 
 <style scoped>
@@ -184,7 +184,7 @@ async function handleCommand(command) {
     margin-inline-end: 9px;
     border-radius: 50%;
     background: var(--wb-accent);
-    box-shadow: 0 0 10px var(--wb-nav-accent);
+    box-shadow: 0 0 8px var(--wb-accent);
     vertical-align: 2px;
 }
 .workspace-label:hover { color: var(--wb-accent); }
