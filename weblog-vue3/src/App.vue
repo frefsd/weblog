@@ -14,20 +14,20 @@ const themeOverrides = computed(() => ({
     common: {
         fontFamily: 'Aptos, "Inter", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
         fontFamilyMono: '"Cascadia Mono", "SFMono-Regular", Consolas, monospace',
-        primaryColor: '#18a058',
-        primaryColorHover: '#36ad6a',
-        primaryColorPressed: '#0c7a43',
-        primaryColorSuppl: '#36ad6a',
-        infoColor: '#2080f0',
-        successColor: '#18a058',
-        warningColor: '#f0a020',
-        errorColor: '#d03050',
-        borderRadius: '6px',
-        borderRadiusSmall: '4px',
+        primaryColor: isDark.value ? '#38e1ff' : '#0e7fa8',
+        primaryColorHover: isDark.value ? '#6aeaff' : '#1296bf',
+        primaryColorPressed: isDark.value ? '#18b9d6' : '#0a668a',
+        primaryColorSuppl: isDark.value ? '#38e1ff' : '#0e7fa8',
+        infoColor: '#4f7cff',
+        successColor: isDark.value ? '#5ff2c8' : '#18a058',
+        warningColor: isDark.value ? '#f0c674' : '#d78b16',
+        errorColor: isDark.value ? '#f2849e' : '#d03050',
+        borderRadius: '10px',
+        borderRadiusSmall: '6px',
     },
-    Button: { heightMedium: '38px', heightLarge: '44px' },
-    Input: { heightMedium: '38px', heightLarge: '44px' },
-    Select: { heightMedium: '38px', heightLarge: '44px' },
+    Button: { heightMedium: '40px', heightLarge: '44px' },
+    Input: { heightMedium: '40px', heightLarge: '44px' },
+    Select: { heightMedium: '40px', heightLarge: '44px' },
     Pagination: { itemSizeMedium: '44px' },
 }))
 
@@ -52,10 +52,17 @@ function NaiveApiBridge() {
             <n-dialog-provider>
                 <n-notification-provider>
                     <NaiveApiBridge />
+                    <div class="cosmic-backdrop" aria-hidden="true"></div>
                     <router-view v-slot="{ Component, route }">
-                        <div v-if="Component" :key="route.matched[0]?.path === '/admin' ? '/admin' : route.fullPath" class="app-view">
-                            <component :is="Component" />
-                        </div>
+                        <Transition name="view-fade" mode="out-in">
+                            <div
+                                v-if="Component"
+                                :key="route.matched[0]?.path === '/admin' ? '/admin' : route.fullPath"
+                                class="app-view"
+                            >
+                                <component :is="Component" />
+                            </div>
+                        </Transition>
                     </router-view>
                 </n-notification-provider>
             </n-dialog-provider>

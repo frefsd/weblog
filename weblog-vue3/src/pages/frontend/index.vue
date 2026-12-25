@@ -5,6 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
 import BlogHero from './components/BlogHero.vue'
 import LatestArticles from './components/LatestArticles.vue'
 import HomeExtras from './components/HomeExtras.vue'
+import HomeP0Sections from './components/HomeP0Sections.vue'
 
 const store = useStore()
 const introduction = computed(() => store.state.setting?.introduction || '')
@@ -16,6 +17,7 @@ const introduction = computed(() => store.state.setting?.introduction || '')
             <BlogHero :introduction="introduction" />
             <div class="site-width site-page home-content">
                 <LatestArticles />
+                <HomeP0Sections />
                 <HomeExtras />
             </div>
         </main>

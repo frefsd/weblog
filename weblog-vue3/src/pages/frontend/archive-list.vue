@@ -91,7 +91,9 @@ loadArchives()
     padding-block: 10px;
     cursor: pointer;
     list-style: none;
+    transition: color 150ms ease;
 }
+.archive-year summary:hover strong { color: var(--wb-cyan); }
 
 .archive-year summary::-webkit-details-marker { display: none; }
 .archive-year summary:focus-visible { outline-offset: -1px; }
@@ -117,12 +119,13 @@ loadArchives()
     align-items: center;
     gap: clamp(8px, 2vw, 21px);
     min-height: 50px;
-    padding: 7px 0;
-    transition: color 150ms ease;
+    padding: 9px 12px;
+    border-radius: 6px;
+    transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
 }
 
 .archive-entry:hover,
-.archive-entry:focus-visible { color: var(--wb-accent); }
+.archive-entry:focus-visible { color: var(--wb-accent); background: var(--wb-hover); transform: translateX(3px); }
 .entry-date { color: var(--wb-dim); font: 0.81rem/1.4 var(--wb-mono); }
 .entry-details { display: grid; grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
 .entry-details strong { font: 700 clamp(1.05rem, 1.6vw, 1.26rem)/1.4 var(--wb-display); }

@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.blog.dto.*;
 import com.blog.entity.*;
-import com.blog.ai.event.ArticleChangeEvent;
+import com.blog.event.ArticleChangeEvent;
 import com.blog.exception.BusinessException;
 import com.blog.mapper.*;
 import com.blog.service.IArticleService;
@@ -528,6 +528,18 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                 )
                 .orderByDesc(Article::getIsTop)
                 .orderByDesc(Article::getCreateTime);
+
+        // 可选筛选：年份（按 create_time 年度区间，走索引，不会对列做函数运算）
+        if (dto.getYear() != null) {
+            int year = dto.getYear();
+            queryWrapper.ge(Article::getCreateTime, java.time.LocalDateTime.of(year, 1, 1, 0, 0, 0))
+                    .lt(Article::getCreateTime, java.time.LocalDateTime.of(year + 1, 1, 1, 0, 0, 0));
+        }
+        // 可选筛选：分类 ID（通过关联表过滤，不改动响应结构）
+        if (dto.getCategoryId() != null) {
+            queryWrapper.inSql(Article::getId,
+                    "SELECT article_id FROM article_category_rel WHERE category_id = " + dto.getCategoryId().longValue());
+        }
         
         log.debug("查询条件: {}", queryWrapper.getCustomSqlSegment());
         

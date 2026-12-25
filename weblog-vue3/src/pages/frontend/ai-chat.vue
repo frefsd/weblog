@@ -440,7 +440,7 @@ function stopStreaming() {
 .is-user .message-icon { background: var(--wb-accent-soft); color: var(--wb-accent); border-color: var(--wb-line); }
 .chat-bubble { max-width: min(82%, 680px); min-width: 0; padding: 10px 13px; border: 1px solid var(--wb-line-strong); border-radius: 0 8px 8px; background: var(--wb-panel); box-shadow: 0 0 12px var(--wb-glow); overflow-wrap: anywhere; font-size: 0.93rem; }
 .is-user .chat-bubble { border-radius: 8px 0 8px 8px; background: var(--wb-accent-soft); }
-.chat-bubble.is-error { border-color: var(--el-color-danger); }
+.chat-bubble.is-error { border-color: var(--wb-danger); }
 .plain-message { white-space: pre-wrap; }
 
 .typing-indicator { display: inline-flex; gap: 4px; align-items: center; min-height: 16px; }

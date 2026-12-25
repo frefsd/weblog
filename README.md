@@ -49,11 +49,11 @@
 
 ## 🛠 技术栈
 
-**后端**：Spring Boot 3.5.9 · Java 17 · MyBatis-Plus 3.5.10 · Spring Security 6 · jjwt 0.12.5 · MySQL 8.0 · Redis (Lettuce) · Aliyun OSS · SpringDoc OpenAPI · 智谱 GLM-4（RestClient 纯 API 调用）
+**后端**：Spring Boot 3.5.9 · Java 17 · MyBatis-Plus 3.5.10 · Spring Security 6 · jjwt 0.12.5 · MySQL 8.0 · Redis (Lettuce) · Aliyun OSS · SpringDoc OpenAPI · Spring AI 1.1.8 + DeepSeek（ChatClient + Tool Calling Agent）
 
 **前端**：Vue 3.2 (Composition API) · Vite 4.1 · Vue Router 4 · Vuex 4 · Element Plus · TailwindCSS · WindiCSS · ECharts 5.4 · mavon-editor / md-editor-v3 · Axios · GSAP
 
-**AI**：RAG 检索增强生成 · 自研 InMemoryEmbeddingStore · 文本分块引擎 · SSE 流式对话 · 事件驱动增量索引
+**AI**：DeepSeek Tool Calling Agent · `@Tool` 实时查询博客数据 · `ChatClient` 流式对话 · `ai_chat_memory` 会话持久化 · 事件驱动 SEO 自动重建
 
 ---
 
@@ -71,9 +71,9 @@
 │                    后端 (Spring Boot 3.5.9)                   │
 ├───────────┬───────────┬──────────────┬──────────────────────┤
 │ weblog-   │ weblog-   │ weblog-      │ weblog-ai            │
-│ common    │ pojo      │ monitor      │ (RAG + GLM + SSE)    │
-│ 安全/工具  │ DTO/VO/   │ AOP 日志/    │ 向量检索/会话/事件    │
-│ 全局异常   │ Entity    │ 告警引擎     │ 驱动增量索引          │
+│ common    │ pojo      │ monitor      │ (Spring AI + DeepSeek)│
+│ 安全/工具  │ DTO/VO/   │ AOP 日志/    │ @Tool 查询/会话持久化 │
+│ 全局异常   │ Entity    │ 告警引擎     │ 流式对话/SEO 事件     │
 ├───────────┴───────────┴──────────────┴──────────────────────┤
 │                    weblog-server（启动入口）                  │
 │          7 管理接口 + 7 前台接口 + 14 Service + 11 Mapper    │
@@ -109,14 +109,25 @@ mysql -u root -p weblog < sql/weblog.sql
 
 ```yaml
 spring:
+  application:
+    name: WeBlog
   datasource:
     url: jdbc:mysql://localhost:3306/weblog
     username: root
     password: 你的数据库密码
+  ai:
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:unconfigured-placeholder}
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          model: deepseek-chat
+          temperature: 0.7
 
 ai:
-  zhipu:
-    api-key: 你的智谱APIKey   # https://open.bigmodel.cn/
+  chat-memory:
+    max-rounds: 5
+    session-timeout-seconds: 21600
 
 # 可选：阿里云 OSS（上传图片）、QQ 邮箱授权码（告警通知）
 ```
@@ -140,9 +151,9 @@ cd weblog-vue3 && npm install && npm run dev
 
 ## 📚 接口概览
 
-**后台**（JWT 认证）：文章/分类/标签/用户 CRUD · 仪表盘统计 · 博客设置 · `POST /ai/admin/rebuild`（重建向量索引）
+**后台**（JWT 认证）：文章/分类/标签/用户 CRUD · 仪表盘统计 · 博客设置 · SEO 重建状态与管理
 
-**前台**（免认证）：`/index` 首页 · `/article` 文章详情 · `/category` / `/tag` 分类标签 · `/archive` 归档 · `/search` 搜索 · `/blog` 博客设置 · `/ai/chat` 非流式对话 · `/ai/chat/stream` SSE 流式对话 · `/ai/session/*` 会话管理
+**前台**（免认证）：`/index` 首页 · `/article` 文章详情 · `/category` / `/tag` 分类标签 · `/archive` 归档 · `/search` 搜索 · `/blog` 博客设置 · `POST /ai/chat/stream/text` 纯文本流式对话 · `/ai/session/*` 会话管理
 
 完整接口文档见启动后的 Swagger UI。
 
@@ -150,18 +161,27 @@ cd weblog-vue3 && npm install && npm run dev
 
 ## 🧠 关键设计
 
-### AI 问答（RAG）流程
+### AI 问答（Spring AI + DeepSeek + Tool Calling）流程
 
 ```text
-文章发布/更新 ──► ArticleChangeEvent ──► 事务提交后异步重建向量索引
-                                              │
-读者提问 ──► 向量检索 Top-K（余弦相似度）──► 组装 Prompt（系统指令+历史+RAG上下文）
-                                              │
-                                  智谱 GLM API（SSE 逐 token 返回）
+读者提问 ──► ChatClient.stream()（system 指令 + ai_chat_memory 历史）
+                    │
+                    ▼
+        ToolCallAdvisor 自动调用 @Tool（真实查询 MySQL）
+        searchArticles / getArticleDetail / listCategories / listTags / getBlogSetting
+                    │
+                    ▼
+        DeepSeek（spring.ai.deepseek.*，deepseek-chat）逐 token 流式回答
+                    │
+                    ▼
+        纯文本流 + 末尾 ___META___ {"sessionId","sources":[...]}
+
+文章发布/更新 ──► ArticleChangeEvent ──► ArticleSeoChangeListener（AFTER_COMMIT）
+                                    └─► SeoRebuildRequestedEvent ──► SeoRebuildService 防抖重建
 ```
 
-- **索引**：`VectorIndexInitializer` 首次部署自动构建，文章变更事件驱动增量更新
-- **检索**：自研 `InMemoryEmbeddingStore`，数据量可控时无需重型中间件，JSON 持久化
+- **模型**：Spring AI 1.1.8 + `spring-ai-starter-model-deepseek`，无需向量库或 Embedding；API Key 由环境变量 `DEEPSEEK_API_KEY` 注入（未配置时博客其他功能仍可正常启动，AI 接口返回「AI 服务未配置，请设置 DEEPSEEK_API_KEY」）
+- **数据来源**：`BlogDataProviderImpl` 直查文章/分类/标签/博客设置表；`sources` 由工具调用真实命中收集
 - **会话**：24h 过期自动续期，前端 localStorage 持久化 sessionId
 
 ### 监控告警流程
@@ -262,7 +282,7 @@ echo "[$(date '+%F %T')] rebuild done"
 ## 📄 致谢
 
 - 本项目前端界面与组件均为独立自研实现，已移除继承而来的第三方 `LICENSE` 文件
-- 感谢 [Spring Boot](https://spring.io/projects/spring-boot) · [Vue.js](https://vuejs.org/) · [Naive UI](https://www.naiveui.com/) · [MyBatis-Plus](https://baomidou.com/) · [智谱 AI](https://open.bigmodel.cn/) 等所有开源依赖
+- 感谢 [Spring Boot](https://spring.io/projects/spring-boot) · [Vue.js](https://vuejs.org/) · [Naive UI](https://www.naiveui.com/) · [MyBatis-Plus](https://baomidou.com/) · [Spring AI](https://spring.io/projects/spring-ai) · [DeepSeek](https://api-docs.deepseek.com/) 等所有开源依赖
 
 ---
 

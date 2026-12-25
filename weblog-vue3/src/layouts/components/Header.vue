@@ -3,7 +3,7 @@ import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import {
-    ArrowRightOnRectangleIcon, Bars3Icon, MagnifyingGlassIcon,
+    ArrowRightOnRectangleIcon, BookmarkIcon, Bars3Icon, MagnifyingGlassIcon,
     MoonIcon, SunIcon, UserCircleIcon, XMarkIcon,
 } from '@heroicons/vue/24/outline'
 import SiteSearch from './SiteSearch.vue'
@@ -28,6 +28,11 @@ const accountOptions = [
 
 const navigation = [
     { to: '/', label: '首页' },
+    { to: '/projects', label: '星图' },
+    { to: '/series', label: '专栏' },
+    { to: '/now', label: '动态' },
+    { to: '/dashboard', label: '观测台' },
+    { to: '/reading-list', label: '稍后读' },
     { to: '/category', label: '分类' },
     { to: '/tag', label: '标签' },
     { to: '/archive', label: '归档' },
@@ -103,6 +108,9 @@ async function accountAction(command) {
             </nav>
 
             <div class="header-actions">
+                <RouterLink to="/reading-list" class="header-icon" aria-label="稍后读" title="稍后读">
+                    <BookmarkIcon aria-hidden="true" />
+                </RouterLink>
                 <button type="button" class="header-icon search-button" aria-label="搜索文章" title="搜索文章" @click="openSearch">
                     <MagnifyingGlassIcon aria-hidden="true" />
                 </button>
@@ -149,6 +157,8 @@ async function accountAction(command) {
     border-bottom: 1px solid var(--wb-line);
     background: var(--wb-panel);
     color: var(--wb-text);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
 }
 
 .header-bar {
@@ -175,7 +185,8 @@ async function accountAction(command) {
     min-height: 44px;
     color: var(--wb-text);
     font: 700 clamp(1.2rem, 2vw, 1.6rem)/1.2 var(--wb-display);
-    transition: color 150ms ease;
+    letter-spacing: -0.01em;
+    transition: color 180ms ease;
 }
 
 .brand-name {
@@ -195,7 +206,7 @@ async function accountAction(command) {
     color: var(--wb-muted);
     font: 600 clamp(0.95rem, 1.2vw, 1.05rem)/1.2 var(--wb-display);
     white-space: nowrap;
-    transition: color 150ms ease, background-color 150ms ease;
+    transition: color 180ms ease, background-color 180ms ease;
 }
 
 .site-brand:hover,
@@ -208,9 +219,11 @@ async function accountAction(command) {
     inset-inline: 10px;
     bottom: 4px;
     height: 2px;
-    background: var(--wb-accent);
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--wb-accent), var(--wb-cyan));
+    box-shadow: 0 0 10px var(--wb-accent-soft);
     transform: scaleX(0);
-    transition: transform 180ms ease;
+    transition: transform 220ms ease;
 }
 
 .header-link:hover::after,
@@ -227,11 +240,11 @@ async function accountAction(command) {
     place-items: center;
     border-radius: 8px;
     color: var(--wb-muted);
-    transition: background-color 150ms ease, color 150ms ease;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
 .header-icon svg { width: 22px; height: 22px; }
-.header-icon:hover { background: var(--wb-raised); color: var(--wb-accent); }
+.header-icon:hover { background: var(--wb-accent-soft); color: var(--wb-accent); }
 .site-header :where(.site-brand, .header-link, .header-icon):focus-visible { outline-color: var(--wb-accent); }
 .header-link:focus-visible { outline-offset: -4px; }
 .menu-toggle { display: none; }
@@ -248,7 +261,9 @@ async function accountAction(command) {
         padding: 10px var(--wb-gutter);
         background: var(--wb-panel);
         border-bottom: 1px solid var(--wb-line);
-        box-shadow: 0 14px 24px #0002;
+        box-shadow: var(--wb-shadow);
+        backdrop-filter: blur(16px) saturate(135%);
+        -webkit-backdrop-filter: blur(16px) saturate(135%);
     }
 
     .header-nav.is-open { display: flex; }

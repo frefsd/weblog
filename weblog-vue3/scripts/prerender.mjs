@@ -79,6 +79,8 @@ const MIME = {
 
 /** 构建出的原始 SPA 壳，仅用于路由 fallback */
 let SHELL = ''
+/** 构建期从 sitemap 抓取的文章路由（用于生成 RSS，与 sitemap 严格一致） */
+let ARTICLE_ROUTES = []
 
 function findChrome() {
     for (const candidate of CHROME_CANDIDATES) {
@@ -105,6 +107,128 @@ function sendFile(filePath, res) {
 function sendShell(res) {
     res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' })
     res.end(SHELL)
+}
+
+function escapeXml(value) {
+    return String(value ?? '')
+        // 移除 XML 1.0 非法控制字符，避免 RSS 解析失败
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;')
+}
+
+/** 任意日期字符串 → RFC 822（UTC），失败返回 null */
+function toRfc822(value) {
+    if (!value) return null
+    const normalized = String(value).trim().replace(' ', 'T')
+    const date = new Date(normalized)
+    return Number.isNaN(date.getTime()) ? null : date.toUTCString()
+}
+
+/** POST 后端匿名接口（构建期拉取文章元信息） */
+function postApi(path, body = {}) {
+    return new Promise((resolve, reject) => {
+        const payload = JSON.stringify(body)
+        const target = new URL(path, API_TARGET)
+        const req = http.request(
+            {
+                hostname: target.hostname,
+                port: target.port,
+                path: target.pathname + target.search,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Content-Length': Buffer.byteLength(payload),
+                    'X-Prerender': '1',
+                },
+            },
+            (res) => {
+                let text = ''
+                res.setEncoding('utf8')
+                res.on('data', (chunk) => { text += chunk })
+                res.on('end', () => {
+                    if (res.statusCode !== 200) {
+                        reject(new Error(`POST ${path} 返回 HTTP ${res.statusCode}`))
+                        return
+                    }
+                    try { resolve(JSON.parse(text)) } catch (err) { reject(err) }
+                })
+            },
+        )
+        req.setTimeout(20000, () => req.destroy(new Error(`POST ${path} 超时`)))
+        req.on('error', reject)
+        req.end(payload)
+    })
+}
+
+/** 从 sitemap 文章路由拉取标题/摘要/日期，生成与 sitemap 一致的 RSS 2.0 */
+async function generateRss(browser) {
+    const page = await browser.newPage()
+    const items = []
+    try {
+        await page.setViewport({ width: 1280, height: 900 })
+        await page.setExtraHTTPHeaders({ 'X-Prerender': '1' })
+        for (const route of ARTICLE_ROUTES) {
+            await page.goto(ORIGIN + route, { waitUntil: 'networkidle0', timeout: 45000 })
+            const info = await page.evaluate(() => {
+                const canonical = document.getElementById('canonical-link')?.getAttribute('href') || ''
+                const ld = document.getElementById('wb-json-ld')
+                let article = null
+                if (ld) {
+                    try {
+                        const parsed = JSON.parse(ld.textContent || '{}')
+                        const list = parsed['@graph'] || [parsed]
+                        article = list.find(node => node['@type'] === 'Article') || null
+                    } catch { /* 忽略非法 JSON-LD，回退 DOM */ }
+                }
+                return {
+                    title: article?.headline || document.querySelector('main h1')?.innerText?.trim() || '',
+                    description: article?.description
+                        || document.querySelector('meta[name="description"]')?.getAttribute('content')
+                        || '',
+                    link: canonical,
+                    pubDate: article?.datePublished || '',
+                    category: '',
+                }
+            })
+            if (info.title && info.link) items.push(info)
+        }
+    } finally {
+        await page.close()
+    }
+
+    const now = new Date().toUTCString()
+    const channelDescription = `${SITE_URL.split('//')[1]?.split('/')[0] || 'WeBlog'} 技术文章订阅，记录 Java、Spring Boot、Vue 3 与 AI 实践。`
+    const xml = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        '  <channel>',
+        `    <title>${escapeXml('WeBlog')}</title>`,
+        `    <link>${escapeXml(SITE_URL + '/')}</link>`,
+        `    <description>${escapeXml(channelDescription)}</description>`,
+        '    <language>zh-CN</language>',
+        `    <lastBuildDate>${now}</lastBuildDate>`,
+        `    <atom:link href="${escapeXml(SITE_URL + '/rss.xml')}" rel="self" type="application/rss+xml" />`,
+        ...items.map(item => [
+            '    <item>',
+            `      <title>${escapeXml(item.title)}</title>`,
+            `      <link>${escapeXml(item.link)}</link>`,
+            `      <guid isPermaLink="true">${escapeXml(item.link)}</guid>`,
+            `      <description>${escapeXml(item.description)}</description>`,
+            ...(item.pubDate ? [`      <pubDate>${escapeXml(toRfc822(item.pubDate) || now)}</pubDate>`] : []),
+            ...(item.category ? [`      <category>${escapeXml(item.category)}</category>`] : []),
+            '    </item>',
+        ].join('\n')),
+        '  </channel>',
+        '</rss>',
+    ].join('\n') + '\n'
+
+    await writeFile(path.join(DIST, 'rss.xml'), xml, 'utf8')
+    console.log(`[prerender] RSS 已生成：${items.length} 条 → dist/rss.xml`)
+    return items.length
 }
 
 /** /api/** 转发到后端（剥掉 /api 前缀，与生产 Nginx 行为保持一致） */
@@ -284,6 +408,7 @@ async function main() {
     }
 
     const routes = [...new Set(urls.map((u) => u.replace(SITE_URL, '') || '/'))]
+    ARTICLE_ROUTES = [...new Set(routes.filter((route) => /^\/article\/\d+$/.test(route)))]
     console.log(`[prerender] 待渲染 ${routes.length} 个页面`)
 
     const server = http.createServer((req, res) => {
@@ -330,6 +455,12 @@ async function main() {
                     failed++
                     console.error(`  ✗ ${route}  ${err.message}`)
                 }
+            }
+            try {
+                await generateRss(browser)
+            } catch (err) {
+                failed++
+                console.error(`  ✗ /rss.xml  ${err.message}`)
             }
         } finally {
             await browser.close()

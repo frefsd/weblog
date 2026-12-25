@@ -20,6 +20,9 @@ public class MailNotifier {
     @Value("${alert.email:}")
     private String to;
 
+    @Value("${spring.mail.username:}")
+    private String mailUsername;
+
     /**
      * 发送告警邮件
      */
@@ -46,6 +49,40 @@ public class MailNotifier {
             return true;
         } catch (Exception e) {
             log.error("告警邮件发送失败: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * 发送新文章通知给单个订阅者（逐封发送，收件人互相不可见）。
+     *
+     * <p>发送失败仅记录 error 日志并返回 false，不抛异常，保证批量群发时单条失败隔离、
+     * 不影响文章发布主流程与其余订阅者。</p>
+     */
+    public boolean sendArticleNotification(String toEmail, String subject, String articleTitle,
+                                           String articleUrl, String unsubscribeUrl) {
+        if (toEmail == null || toEmail.isBlank()) {
+            log.warn("文章通知收件人为空，跳过发送: subject={}", subject);
+            return false;
+        }
+        String sender = (from != null && !from.isBlank()) ? from : mailUsername;
+        if (sender == null || sender.isBlank()) {
+            log.warn("spring.mail.username 未配置，跳过文章通知: to={}", toEmail);
+            return false;
+        }
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(sender);
+            message.setTo(toEmail);
+            message.setSubject(subject != null && !subject.isBlank() ? subject : "[WeBlog 新文章] " + articleTitle);
+            message.setText("博客发布了新文章：《" + articleTitle + "》\n\n"
+                    + "阅读地址：" + articleUrl + "\n\n"
+                    + "如不再希望接收此类通知，请点击退订：" + unsubscribeUrl + "\n");
+            mailSender.send(message);
+            log.info("文章通知邮件发送成功: to={}, articleTitle={}", toEmail, articleTitle);
+            return true;
+        } catch (Exception e) {
+            log.error("文章通知邮件发送失败: to={}, error={}", toEmail, e.getMessage());
             return false;
         }
     }

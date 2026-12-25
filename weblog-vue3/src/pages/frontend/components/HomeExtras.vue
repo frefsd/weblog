@@ -29,6 +29,17 @@ getTags().then(result => { if (result.success) tags.value = result.data ?? [] })
     margin-top: clamp(28px, 4.5vw, 58px);
     padding-top: clamp(18px, 3vw, 33px);
     border-top: 1px solid var(--wb-line);
+    position: relative;
+}
+
+.home-extras::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--wb-accent) 20%, var(--wb-violet) 55%, transparent);
+    opacity: 0.45;
 }
 
 @media (max-width: 1040px) { .home-extras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

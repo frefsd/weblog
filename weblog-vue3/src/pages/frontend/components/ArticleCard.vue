@@ -2,6 +2,7 @@
 import { computed, shallowRef, watch } from 'vue'
 import { CodeBracketIcon } from '@heroicons/vue/24/outline'
 import { highlightKeyword } from '@/composables/util'
+import ReadingListButton from './ReadingListButton.vue'
 
 const props = defineProps({
     article: { type: Object, required: true },
@@ -54,6 +55,9 @@ watch(() => props.article.titleImage, () => { coverFailed.value = false })
                     # {{ tag.name }}
                 </RouterLink>
             </div>
+            <div class="article-card-actions">
+                <ReadingListButton :article="article" compact />
+            </div>
         </div>
     </article>
 </template>
@@ -67,6 +71,7 @@ watch(() => props.article.titleImage, () => { coverFailed.value = false })
     min-width: 0;
     padding-block: clamp(13px, 1.8vw, 23px);
     border-top: 1px solid var(--wb-line);
+    transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .article-card--lead {
@@ -82,12 +87,12 @@ watch(() => props.article.titleImage, () => { coverFailed.value = false })
     place-items: center;
     overflow: hidden;
     aspect-ratio: 1.62;
-    border: 1px solid var(--wb-line);
-    border-radius: 6px;
+    border: 1px solid var(--wb-glass-line);
+    border-radius: 10px;
     background:
         linear-gradient(90deg, var(--hud-grid-line) 1px, transparent 1px),
         linear-gradient(var(--hud-grid-line) 1px, transparent 1px),
-        linear-gradient(145deg, var(--wb-raised), var(--wb-panel) 64%, var(--wb-cyan-soft));
+        linear-gradient(145deg, var(--wb-raised), var(--wb-panel) 64%, var(--wb-cyan-soft) 100%);
     background-size: var(--hud-grid-size) var(--hud-grid-size), var(--hud-grid-size) var(--hud-grid-size), auto;
     color: var(--wb-cyan);
 }
@@ -146,9 +151,14 @@ watch(() => props.article.titleImage, () => { coverFailed.value = false })
 .article-copy :deep(mark) { border-radius: 2px; background: var(--wb-accent-soft); color: var(--wb-accent); }
 .article-tags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 2px; }
 .article-tags .wb-chip { background: transparent; }
+.article-card-actions { display: flex; justify-content: flex-end; margin-top: 2px; }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .article-cover:hover img { transform: scale(1.035); }
+    .article-card:hover .article-cover {
+        border-color: var(--wb-accent);
+        box-shadow: 0 0 18px var(--wb-accent-soft);
+    }
 }
 
 @media (max-width: 640px) {

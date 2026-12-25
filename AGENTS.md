@@ -2,15 +2,15 @@
 
 ## Project Overview
 
-WeBlog 是一个前后端分离的个人博客系统，集成了 AI 智能问答（RAG + 智谱 GLM）、运维监控告警、文件上传、仪表盘统计等功能。
+WeBlog 是一个前后端分离的个人博客系统，集成了 AI 智能问答（Spring AI 1.1.8 + DeepSeek + Tool Calling Agent）、运维监控告警、文件上传、仪表盘统计等功能。
 
 ## 开发与测试协作
 
-本仓库使用 AgentTeams 团队 `weblog-core-team` 协作开发：主会话担任 team-leader（技术领队/项目负责人），另有 `backend-engineer`（后端工程师）与 `frontend-engineer`（UI 前端工程师）两名成员；团队状态位于 `.agent-teams/weblog-core-team/`，启用或重建需用户按 `/agent-teams` 计划审批确认。
+本仓库使用 AgentTeams 团队 `weblog-core-team-v2` 协作开发：主会话担任 team-leader（技术领队/项目负责人），另有 `backend-engineer-v2`（后端工程师）、`frontend-engineer-v2`（UI 前端工程师）与 `test-engineer-v2`（测试工程师，负责整个项目的测试）三名成员；团队状态位于 `.agent-teams/weblog-core-team-v2/`，启用或重建需用户按 `/agent-teams` 计划审批确认。
 
 1. team-leader 负责需求澄清、拟定简短方案、明确数据结构/接口契约与验收条件，并将待决事项和方案提交给用户确认后再进入实现。
-2. 契约确定后按职责分派任务：`backend-engineer` 负责后端五模块、数据库与接口实现；`frontend-engineer` 负责 Vue 3 + Naive UI 页面、组件与 API 对接。成员完成任务后自查并回传验收条件、改动文件、运行条件与检查结果。
-3. team-leader 协调前后端联调、核对构建与测试证据，必要时安排成员修复已确认范围内的缺陷并复验。交付结论以全部约定验收通过为准；存在失败或必需测试阻塞时，向用户说明影响、证据和需要满足的前置条件。
+2. 契约确定后按职责分派任务：`backend-engineer-v2` 负责后端五模块、数据库与接口实现；`frontend-engineer-v2` 负责 Vue 3 + Naive UI 页面、组件与 API 对接；`test-engineer-v2` 负责全项目测试计划、自动化测试、接口与页面回归、SEO 预渲染验证、缺陷复验与发布验收。成员完成任务后自查并回传验收条件、改动文件、运行条件与检查结果。
+3. team-leader 协调前后端联调与测试交付，依据 `test-engineer-v2` 的独立测试证据安排对应成员修复已确认范围内的缺陷并复验。交付结论以全部约定验收通过为准；存在失败或必需测试阻塞时，向用户说明影响、证据和需要满足的前置条件。
 
 ## Tech Stack
 
@@ -23,7 +23,7 @@ WeBlog 是一个前后端分离的个人博客系统，集成了 AI 智能问答
 - **缓存**: Spring Data Redis（Lettuce 连接池）
 - **文档**: SpringDoc OpenAPI 2.8.9（/swagger-ui.html）
 - **对象存储**: Aliyun OSS SDK 3.18.0
-- **AI**: 智谱 GLM-4-Flash（RestClient + Jackson，纯 API 调用，非 LangChain4j）
+- **AI**: Spring AI 1.1.8 + DeepSeek（`spring-ai-starter-model-deepseek` + `ChatClient` + `@Tool` Tool Calling Agent）
 
 ### Frontend
 
@@ -66,23 +66,20 @@ WeBlog/
 │   ├── service/                     # MonitorLogService + AlertService（定时扫描规则）
 │   └── LogEvent/LogEventListener    # 事件驱动：AOP → 发布事件 → 异步持久化日志
 │
-├── weblog-ai/                       # AI 智能问答模块（RAG + 智谱 GLM）
-│   ├── config/                      # AiConfig（EmbeddingStore Bean）, AiProperties, VectorIndexInitializer
-│   ├── controller/                  # ChatController（/ai/chat, /ai/chat/stream, /ai/session/*）
-│   │                                # AdminAiController（/ai/admin/rebuild）
-│   ├── service/                     # ChatService（非流式+SSE流式）, RagService（向量检索+索引管理）
-│   │                                # ChatMemoryService（会话历史+24h过期）, InMemoryEmbeddingStore
-│   ├── event/                       # ArticleChangeEvent（文章变更→增量索引）
-│   ├── listener/                    # ArticleIndexListener (@TransactionalEventListener AFTER_COMMIT)
-│   ├── mapper/                      # AiChatMemoryMapper
-│   └── util/                        # TextSplitter（段落→句子→chunk 分块）
+├── weblog-ai/                       # AI 智能问答模块（Spring AI + DeepSeek + Tool Calling）
+│   ├── config/                      # AiConfig（MapperScan + AiProperties）
+│   ├── controller/                  # ChatController（/ai/chat/stream/text, /ai/session/*）
+│   ├── tool/                        # BlogDataProvider, BlogTools（@Tool）, SourceCollector
+│   ├── service/                     # ChatService（ChatClient 流式 + ToolCallAdvisor）
+│   │                                # ChatMemoryService（ai_chat_memory 会话历史+过期）
+│   └── mapper/                      # AiChatMemoryMapper
 │
 ├── weblog-server/                   # 主启动模块（聚合所有子模块）
 │   ├── controller/admin/            # 7 个管理员接口（文章/分类/标签/用户/仪表盘/博客设置）
 │   ├── controller/frontend/         # 6 个前台接口（文章/分类/标签/归档/索引/博客设置）
 │   ├── mapper/                      # 11 个 MyBatis-Plus Mapper
 │   ├── service/                     # 14 个 Service 接口+实现
-│   ├── listener/                    # ArticleDataProviderImpl（为 AI 模块提供文章数据）
+│   ├── listener/                    # BlogDataProviderImpl（为 AI @Tool 提供真实业务数据）, ArticleSeoChangeListener
 │   └── resources/                   # application.yaml + application-{local,druid,example}.yaml
 │
 └── weblog-vue3/                     # Vue 3 前端
@@ -172,14 +169,14 @@ npm run build     # → dist/
 - All controllers return `Result<T>` directly
 - `GlobalExceptionHandler` handles: `DuplicateKeyException`, `MethodArgumentNotValidException`, `AccessDeniedException`, `BusinessException`
 
-### AI Chat (RAG)
+### AI Chat (Spring AI + DeepSeek + Tool Calling)
 
-1. **Indexing**: Article publish/update → `ArticleChangeEvent` → `@TransactionalEventListener(AFTER_COMMIT)` → `RagService` updates `InMemoryEmbeddingStore`
-2. **Startup**: `VectorIndexInitializer` auto-rebuilds empty vector store on first deploy; `ArticleDataProvider` interface (weblog-ai) → `ArticleDataProviderImpl` (weblog-server) avoids circular dependency
-3. **Chat**: User question → `RagService.search()` (cosine similarity, top-K) → `buildPrompt()` (system instruction + history + RAG context) → Zhipu API (non-streaming or SSE streaming)
-4. **Session**: 24h expiry in `ChatMemoryServiceImpl.getRecentChats()`; auto-create new session ID on expiry; frontend `localStorage('ai_session_id')`
-5. **SSE**: `SseEmitter` + `exchange()` callback for raw stream parsing; `event:chunk` for tokens, `event:done` for completion
-6. **Vector Store**: `InMemoryEmbeddingStore` persisted to `data/embedding-store.json`; entries physically removed on delete (no soft-delete transient set)
+1. **Model**: 父 POM 引入 `spring-ai-bom 1.1.8`，`weblog-ai` 引入 `spring-ai-starter-model-deepseek`，统一使用 `spring.ai.deepseek.*` 配置（默认 `deepseek-chat` 非思考模式，避免 `<think>` 标签泄漏）
+2. **Tools**: `BlogTools` 提供 `searchArticles` / `getArticleDetail` / `listCategories` / `listTags` / `getBlogSetting` 五个 `@Tool`，由 `weblog-server` 的 `BlogDataProviderImpl` 直查真实业务库；`ToolCallAdvisor` 在流式对话中执行工具调用闭环
+3. **Chat**: 用户问题 + `ai_chat_memory` 历史 → `ChatClient.stream().content()` 流式返回 DeepSeek 回答；工具命中的文章通过 `ToolContext` 中的 `SourceCollector` 实时收集为真实 `sources`
+4. **Session**: 24h（21600s）过期在 `ChatMemoryServiceImpl.getRecentChats()`；`sessionId` 由后端生成并随末尾元数据返回，前端 `localStorage('ai_session_id')` 保持不变
+5. **流式契约**: `POST /ai/chat/stream/text` 返回 `StreamingResponseBody` 纯文本流，末尾追加 `___META___` JSON（`{sessionId,sources}`），前端零改动
+6. **文章变更**: `ArticleChangeEvent` 放在 `weblog-common`；`ArticleSeoChangeListener`（AFTER_COMMIT）只发布 `SeoRebuildRequestedEvent`，由 `SeoRebuildService` 防抖后重建预渲染页面；AI 无需向量索引
 
 ### Surveillance (AOP Monitoring)
 
@@ -191,12 +188,12 @@ npm run build     # → dist/
 ### Event-Driven Cross-Module Decoupling
 
 - `ApplicationEventPublisher` + `@TransactionalEventListener(AFTER_COMMIT)` pattern
-- `ArticleChangeEvent` → `ArticleIndexListener` (ai module async rebuilds vector index)
+- `ArticleChangeEvent` → `ArticleSeoChangeListener` (server module publishes `SeoRebuildRequestedEvent` → SEO 重建)
 - `LogEvent` → `LogEventListener` (monitor module persists request log)
 
 ## API Security Pattern
 
-- **Public**: `/ai/chat`, `/ai/chat/stream`, `/article/**`, `/category/**`, `/tag/**`, `/archive/**`, `/blog/**`, `/index/**` — no auth required
+- **Public**: `/ai/chat/stream/text`, `/ai/session/**`, `/article/**`, `/category/**`, `/tag/**`, `/archive/**`, `/blog/**`, `/index/**` — no auth required
 - **Admin**: all other endpoints require JWT authentication + `@PreAuthorize("hasRole('ADMIN')")`
 - **Swagger**: public (`/swagger-ui/**`, `/v3/api-docs/**`)
 

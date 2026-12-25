@@ -7,6 +7,7 @@ import com.blog.entity.Article;
 import com.blog.result.PageResult;
 import com.blog.result.Result;
 import com.blog.service.IArticleService;
+import com.blog.service.ISeriesService;
 import com.blog.vo.ArticleDetailVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +29,7 @@ public class AdminArticleController {
 
     //依赖注入
     private final IArticleService articleService;
+    private final ISeriesService seriesService;
 
     /**
      * 获取文章详情
@@ -104,6 +106,17 @@ public class AdminArticleController {
     @PostMapping("/top")
     public Result<Void> toggleArticleTop(@Valid @RequestBody ArticleTopDTO dto) {
         articleService.toggleArticleTop(dto.getArticleId());
+        return Result.ok();
+    }
+
+    /**
+     * 设置文章所属系列与顺序（独立端点，不影响现有发布/更新 DTO）
+     */
+    @Operation(summary = "设置文章所属系列与顺序")
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/series")
+    public Result<Void> setArticleSeries(@Valid @RequestBody ArticleSeriesDTO dto) {
+        seriesService.setArticleSeries(dto);
         return Result.ok();
     }
 }

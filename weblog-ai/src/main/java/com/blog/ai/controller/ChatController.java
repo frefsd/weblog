@@ -5,6 +5,7 @@ import com.blog.ai.service.ChatService;
 import com.blog.exception.BusinessException;
 import com.blog.result.Result;
 import com.blog.utils.IpUtil;
+import com.blog.utils.DailyQuotaLimiter;
 import com.blog.utils.RateLimiter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -13,10 +14,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Tag(name = "AI 智能问答")
 @RestController
@@ -24,13 +28,24 @@ import java.util.Map;
 @RequestMapping("/ai")
 public class ChatController {
 
-    /** 流式对话限流：每 IP 每分钟最多 10 次（调用智谱 API，防止刷爆付费额度） */
+    /** 流式对话限流：每 IP 每分钟最多 10 次（调用 DeepSeek API，防止刷爆付费额度） */
     private static final int STREAM_MAX_PER_MINUTE = 10;
     /** 会话查询限流：每 IP 每分钟最多 30 次（不烧 token，仅防滥用） */
     private static final int SESSION_MAX_PER_MINUTE = 30;
+    /** 每 IP 同时进行的流式对话上限，防止并发刷 token */
+    private static final int MAX_CONCURRENT_STREAMS_PER_IP = 2;
 
     private final ChatService chatService;
     private final RateLimiter rateLimiter;
+    private final DailyQuotaLimiter dailyQuotaLimiter;
+    private final ConcurrentHashMap<String, AtomicInteger> activeStreams = new ConcurrentHashMap<>();
+
+    /** 全局每日 AI 调用上限，防止任何人刷爆 DeepSeek 额度 */
+    @Value("${ai.quota.global-daily-max:200}")
+    private int globalDailyMax;
+    /** 单 IP 每日 AI 调用上限 */
+    @Value("${ai.quota.ip-daily-max:30}")
+    private int ipDailyMax;
 
     @Operation(summary = "流式对话（纯文本）")
     @PostMapping("/chat/stream/text")
@@ -40,7 +55,31 @@ public class ChatController {
         if (!rateLimiter.tryAcquire("ai:stream:" + ip, STREAM_MAX_PER_MINUTE, 60_000)) {
             throw new BusinessException("请求过于频繁，请稍后再试");
         }
-        return chatService.chatStreamText(request.getSessionId(), request.getQuestion());
+        dailyQuotaLimiter.cleanup();
+        if (!dailyQuotaLimiter.tryAcquire("ai:global", globalDailyMax)) {
+            throw new BusinessException("今日 AI 服务额度已用完，请明天再试");
+        }
+        if (!dailyQuotaLimiter.tryAcquire("ai:ip:" + ip, ipDailyMax)) {
+            throw new BusinessException("今日 AI 服务额度已用完，请明天再试");
+        }
+        AtomicInteger active = activeStreams.computeIfAbsent(ip, ignored -> new AtomicInteger(0));
+        if (active.incrementAndGet() > MAX_CONCURRENT_STREAMS_PER_IP) {
+            active.decrementAndGet();
+            throw new BusinessException("当前对话请求过多，请稍后再试");
+        }
+        try {
+            StreamingResponseBody body = chatService.chatStreamText(request.getSessionId(), request.getQuestion());
+            return outputStream -> {
+                try {
+                    body.writeTo(outputStream);
+                } finally {
+                    releaseStream(ip, active);
+                }
+            };
+        } catch (RuntimeException e) {
+            releaseStream(ip, active);
+            throw e;
+        }
     }
 
     @Operation(summary = "校验会话是否有效；无效时返回 sessionId=null")
@@ -81,5 +120,12 @@ public class ChatController {
             return Result.ok(List.of());
         }
         return Result.ok(chatService.getChatHistory(sessionId));
+    }
+
+    /** 流式响应写完后由 StreamingResponseBody 回调释放并发计数 */
+    private void releaseStream(String ip, AtomicInteger active) {
+        if (active.decrementAndGet() <= 0) {
+            activeStreams.remove(ip, active);
+        }
     }
 }

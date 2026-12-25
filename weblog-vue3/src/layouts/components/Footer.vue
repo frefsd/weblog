@@ -32,6 +32,8 @@ const brandName = computed(() => store.state.setting?.blogName || 'WeBlog')
     margin-top: auto;
     border-top: 1px solid var(--wb-line);
     background: var(--wb-panel);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
 }
 .footer-content,
 .footer-links {
@@ -44,6 +46,17 @@ const brandName = computed(() => store.state.setting?.blogName || 'WeBlog')
     justify-content: space-between;
     gap: 12px 24px;
     padding-block: 24px;
+    position: relative;
+}
+
+.footer-content::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -25px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--wb-accent) 22%, var(--wb-cyan) 62%, transparent);
+    opacity: 0.36;
 }
 
 .footer-brand,
@@ -57,7 +70,7 @@ const brandName = computed(() => store.state.setting?.blogName || 'WeBlog')
 .footer-brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--wb-text); font: 700 1rem/1.2 var(--wb-display); }
 .footer-brand svg { width: 18px; height: 18px; color: var(--wb-accent); }
 .footer-links { color: var(--wb-muted); font-size: 0.78rem; gap: 6px 20px; }
-.footer-links a { min-height: 44px; transition: color 150ms ease; }
+.footer-links a { min-height: 44px; transition: color 180ms ease; }
 .footer-links a:hover,
 .footer-brand:hover { color: var(--wb-accent); }
 </style>

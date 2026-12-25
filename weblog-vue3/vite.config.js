@@ -33,6 +33,7 @@ export default defineConfig({
           'vendor-naive': ['naive-ui'],
           'vendor-highlight': ['highlight.js'],
           'vendor-echarts': ['echarts'],
+          'vendor-three': ['three'],
         },
       },
     },

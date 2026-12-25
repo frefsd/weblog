@@ -1,12 +1,17 @@
 <script setup>
 import { ArrowLeftIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
 import PublicLayout from '@/layouts/PublicLayout.vue'
+import { computed } from 'vue'
+import { useTheme } from '@/composables/theme'
+
+const { isDark } = useTheme()
+const gridLine = computed(() => isDark.value ? 'rgba(56, 225, 255, 0.06)' : 'rgba(79, 124, 255, 0.06)')
 </script>
 
 <template>
     <PublicLayout>
         <main class="site-width site-page missing-page">
-            <div class="wb-panel missing-panel">
+            <div class="wb-panel wb-glass missing-panel" :style="{ '--wb-grid': gridLine }">
                 <p class="status-code">404</p>
                 <h1>页面未找到</h1>
                 <p class="missing-help">这个页面可能已移动或删除。</p>
@@ -31,6 +36,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
         linear-gradient(90deg, var(--wb-grid) 1px, transparent 1px) 0 0 / 32px 32px,
         radial-gradient(ellipse at 50% 25%, var(--wb-accent-soft), transparent 62%),
         var(--wb-panel);
+    border-radius: 12px;
 }
 .status-code { color: var(--wb-accent); font: 770 clamp(4rem, 15vw, 9rem)/1 var(--wb-display); letter-spacing: 0.04em; }
 .missing-panel h1 { margin-top: 8px; font: 700 clamp(1.5rem, 4vw, 2.4rem)/1.3 var(--wb-display); }

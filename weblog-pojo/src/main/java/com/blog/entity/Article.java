@@ -72,5 +72,15 @@ public class Article implements Serializable {
      */
     private Integer isTop;
 
+    /**
+     * 所属系列专栏id（nullable，老文章不受影响）
+     */
+    private Long seriesId;
+
+    /**
+     * 在本系列中的序号（nullable，升序学习路径）
+     */
+    private Integer seriesOrder;
+
 
 }

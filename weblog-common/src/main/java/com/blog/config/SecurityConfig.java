@@ -59,6 +59,12 @@ public class SecurityConfig {
                                 "/tag/**",                     // 前台标签接口
                                 "/archive/**",                 // 前台归档接口
                                 "/blog/**",                    // 博客设置接口
+                                "/project/**",                 // 前台星图项目接口
+                                "/now/**",                     // 前台 Now 观测日志接口
+                                "/series/**",                  // 前台系列专栏接口
+                                "/dashboard/public",           // 前台脱敏观测台（单一端点）
+                                "/subscriber/subscribe",       // 前台匿名订阅
+                                "/subscriber/unsubscribe",     // 前台匿名退订
                                 "/ai/**",                      // ai聊天接口
                                 "/sitemap.xml",                // 站点地图（搜索引擎抓取，必须匿名可访问）
                                 "/robots.txt"                  // 抓取规则（静态文件，兜底放行）

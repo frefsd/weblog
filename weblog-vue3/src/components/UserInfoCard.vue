@@ -35,12 +35,30 @@ const profiles = computed(() => [
     position: relative;
     display: grid;
     gap: 14px;
-    padding: 18px;
-    background: linear-gradient(140deg, var(--wb-accent-soft), transparent 65%), var(--wb-panel);
+    padding: 20px 18px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 80% 60% at 90% 0%, var(--wb-cyan-soft), transparent 70%),
+        linear-gradient(140deg, var(--wb-accent-soft), transparent 65%),
+        var(--wb-panel);
+}
+
+.author-card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--wb-accent), var(--wb-violet), transparent);
+    opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .author-card:hover { box-shadow: var(--wb-shadow), 0 0 22px var(--wb-glow); }
 }
 
 .author { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.author img { flex: none; border: 1px solid var(--wb-line); border-radius: 8px; background: var(--wb-raised); object-fit: cover; }
+.author img { flex: none; border: 1px solid var(--wb-glass-line); border-radius: 10px; background: var(--wb-raised); object-fit: cover; }
 .author h2 { font: 700 1.1rem/1.35 var(--wb-display); overflow-wrap: anywhere; }
 .author p,
 .author-intro { color: var(--wb-muted); font-size: 0.82rem; overflow-wrap: anywhere; }

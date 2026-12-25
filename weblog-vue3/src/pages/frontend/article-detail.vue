@@ -7,10 +7,13 @@ import UserInfoCard from '@/components/UserInfoCard.vue'
 import SkeletonArticleDetail from '@/components/SkeletonArticleDetail.vue'
 import ArticleBody from './components/ArticleBody.vue'
 import ReadingProgress from './components/ReadingProgress.vue'
+import GiscusComments from './components/GiscusComments.vue'
+import ReadingListButton from './components/ReadingListButton.vue'
 import TopicLinks from './components/TopicLinks.vue'
 import { getArticleDetail } from '@/api/frontend/article'
 import { getCategories } from '@/api/frontend/category'
 import { getTags } from '@/api/frontend/tag'
+import { getSeriesDetail, getSeriesList } from '@/api/frontend/series'
 import { applyArticleSeo } from '@/composables/seo'
 
 const route = useRoute()
@@ -20,6 +23,8 @@ const state = shallowRef('loading')
 const article = shallowRef(null)
 const categories = shallowRef([])
 const tags = shallowRef([])
+const seriesList = shallowRef([])
+const seriesContext = shallowRef(null)
 const relatedArticles = computed(() => [
     { label: '上一篇', icon: ArrowLeftIcon, article: article.value?.preArticle },
     { label: '下一篇', icon: ArrowRightIcon, article: article.value?.nextArticle },
@@ -54,6 +59,44 @@ onBeforeUnmount(() => { loadToken += 1 })
 
 getCategories().then(response => { if (response.success) categories.value = response.data ?? [] }).catch(() => {})
 getTags().then(response => { if (response.success) tags.value = response.data ?? [] }).catch(() => {})
+
+/** 通过前台契约 /series/list + /series/detail 反查当前文章所属系列及序号，展示「本系列第 N/M 篇」 */
+async function loadSeriesContext(id, token) {
+    seriesContext.value = null
+    try {
+        const listResponse = await getSeriesList()
+        if (token !== loadToken || !listResponse?.success) return
+        const series = listResponse.data ?? []
+        seriesList.value = series
+        for (const item of series) {
+            const detailResponse = await getSeriesDetail(item.id)
+            if (token !== loadToken) return
+            if (!detailResponse?.success) continue
+            const articles = detailResponse.data?.articles ?? []
+            const index = articles.findIndex(entry => String(entry.articleId) === String(id))
+            if (index < 0) continue
+            const ordered = articles.map((entry, i) => ({
+                ...entry,
+                order: entry.seriesOrder != null ? entry.seriesOrder : i + 1,
+                position: i + 1,
+            })).sort((a, b) => a.order - b.order || a.position - b.position)
+            const current = ordered.find(entry => String(entry.articleId) === String(id))
+            seriesContext.value = {
+                series: detailResponse.data.series ?? item,
+                index: current?.position ?? index + 1,
+                total: ordered.length,
+            }
+            return
+        }
+    } catch {
+        // 系列信息为增强展示，失败不影响文章正文
+    }
+}
+
+watch(articleId, (id) => {
+    const token = loadToken
+    if (typeof id === 'string' && /^\d+$/.test(id)) loadSeriesContext(id, token)
+}, { immediate: true })
 </script>
 
 <template>
@@ -80,6 +123,17 @@ getTags().then(response => { if (response.success) tags.value = response.data ??
                             :to="{ path: '/category/list', query: { id: article.categoryId, name: article.categoryName } }"
                         ><FolderIcon aria-hidden="true" /> {{ article.categoryName }}</RouterLink>
                         <h1>{{ article.title }}</h1>
+                        <RouterLink
+                            v-if="seriesContext"
+                            :to="{ path: '/series', query: { id: seriesContext.series.id } }"
+                            class="reading-series"
+                        >
+                            <span class="reading-series-dot" aria-hidden="true"></span>
+                            {{ seriesContext.series.name }} · 本系列第 {{ seriesContext.index }}/{{ seriesContext.total }} 篇
+                        </RouterLink>
+                        <div class="reading-actions">
+                            <ReadingListButton :article="article" />
+                        </div>
                         <div class="reading-meta">
                             <span v-if="article.updateTime"><CalendarDaysIcon aria-hidden="true" /> 更新于 {{ article.updateTime }}</span>
                             <span v-if="article.readNum != null"><EyeIcon aria-hidden="true" /> {{ article.readNum }} 次阅读</span>
@@ -89,6 +143,7 @@ getTags().then(response => { if (response.success) tags.value = response.data ??
                     <div v-if="article.tags?.length" class="reading-tags">
                         <RouterLink v-for="tag in article.tags" :key="tag.id" :to="{ path: '/tag/list', query: { id: tag.id, name: tag.name } }" class="wb-chip"># {{ tag.name }}</RouterLink>
                     </div>
+                    <GiscusComments />
                 </article>
 
                 <nav v-if="relatedArticles.length" class="related-articles" aria-label="相邻文章">
@@ -112,13 +167,49 @@ getTags().then(response => { if (response.success) tags.value = response.data ??
 .reading-page { max-width: 810px; }
 .reading-article { min-width: 0; }
 .reading-nav { margin-bottom: clamp(17px, 3vw, 28px); color: var(--wb-dim); font-size: 0.88rem; }
+.reading-heading {
+    position: relative;
+}
+.reading-heading::before {
+    content: "";
+    position: absolute;
+    inset: -28px -28px auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--wb-glass-line) 18%, var(--wb-glass-line) 82%, transparent);
+}
+.reading-heading::after {
+    content: "";
+    position: absolute;
+    inset: -14px -28px 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: var(--wb-radius);
+    background: radial-gradient(ellipse 70% 70% at 18% 0%, var(--wb-glow-a), transparent 72%);
+}
 .reading-nav a,
 .reading-category,
 .reading-meta span,
 .adjacent-article span { display: inline-flex; align-items: center; gap: 7px; }
 .reading-nav a { min-height: 44px; transition: color 150ms ease; }
 .reading-nav a:hover,
-.reading-category { color: var(--wb-accent); }
+.reading-category,
+.reading-series { color: var(--wb-accent); }
+.reading-series {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    min-height: 44px;
+    margin-bottom: 6px;
+    padding: 4px 12px;
+    border: 1px solid var(--wb-glass-line);
+    border-radius: 8px;
+    background: var(--wb-glass);
+    font: 650 0.86rem/1.35 var(--wb-mono);
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+.reading-series:hover { border-color: var(--wb-accent); background: var(--wb-accent-soft); text-decoration: none; }
+.reading-series-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--wb-accent); box-shadow: 0 0 10px var(--wb-accent); }
 .reading-category { min-height: 44px; font-size: 0.88rem; font-weight: 650; }
 .reading-category:hover { text-decoration: underline; text-underline-offset: 4px; }
 
@@ -136,6 +227,7 @@ getTags().then(response => { if (response.success) tags.value = response.data ??
 }
 
 .reading-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--wb-dim); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.reading-actions { margin: 8px 0 10px; }
 .reading-tags { display: flex; flex-wrap: wrap; gap: 7px; padding-block: 16px; border-top: 1px solid var(--wb-line); }
 .related-articles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 27px; margin-top: 18px; }
 .adjacent-article {
@@ -143,10 +235,18 @@ getTags().then(response => { if (response.success) tags.value = response.data ??
     min-height: 75px;
     align-content: center;
     gap: 4px;
-    padding: 11px 3px;
+    padding: 13px 16px;
     border-block: 1px solid var(--wb-line);
+    border-radius: var(--wb-radius);
+    background: var(--wb-glass);
     overflow-wrap: anywhere;
-    transition: color 150ms ease;
+    transition: color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+.adjacent-article:hover,
+.adjacent-article:focus-visible {
+    border-color: var(--wb-line-strong);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(2, 7, 16, 0.35);
 }
 
 .adjacent-article span { color: var(--wb-dim); font-size: 0.8rem; }
@@ -156,6 +256,8 @@ getTags().then(response => { if (response.success) tags.value = response.data ??
 .reading-extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 14px; margin-top: clamp(24px, 5vw, 56px); }
 
 @media (max-width: 660px) {
+    .reading-heading::before { inset-inline: -12px; }
+    .reading-heading::after { inset-inline: -12px; }
     .reading-extras { grid-template-columns: minmax(0, 1fr); }
 }
 

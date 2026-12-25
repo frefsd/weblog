@@ -2,7 +2,7 @@
 import { useRoute } from 'vue-router'
 import {
     AdjustmentsHorizontalIcon, BellAlertIcon, ChartBarSquareIcon, ClipboardDocumentListIcon,
-    ClockIcon, CommandLineIcon, DocumentTextIcon, FolderIcon, TagIcon,
+    ClockIcon, CommandLineIcon, DocumentTextIcon, FolderIcon, SparklesIcon, TagIcon,
 } from '@heroicons/vue/24/outline'
 
 defineProps({
@@ -20,6 +20,14 @@ const groups = [
             { label: '分类管理', icon: FolderIcon, path: '/admin/category/list' },
             { label: '标签管理', icon: TagIcon, path: '/admin/tag/list' },
             { label: '博客设置', icon: AdjustmentsHorizontalIcon, path: '/admin/blog/setting' },
+        ],
+    },
+    {
+        label: 'P0 内容',
+        items: [
+            { label: '星图项目', icon: SparklesIcon, path: '/admin/project/list' },
+            { label: '观测日志', icon: SparklesIcon, path: '/admin/now/list' },
+            { label: '系列专栏', icon: FolderIcon, path: '/admin/series/list' },
         ],
     },
     {

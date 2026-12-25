@@ -61,6 +61,17 @@ public class AsyncConfig {
         return buildExecutor("seo-rebuild-", 1, 1, 4);
     }
 
+    /**
+     * 文章发布订阅通知线程池。
+     *
+     * <p>独立于 SEO 重建与请求线程：SMTP 可能超时（如 smtp.qq.com:587 出站不可达），
+     * 不能阻塞文章发布事务或拖垮其他异步任务。</p>
+     */
+    @Bean("mailNotificationTaskExecutor")
+    public Executor mailNotificationTaskExecutor() {
+        return buildExecutor("mail-notify-", 1, 2, 100);
+    }
+
     private Executor buildExecutor(String prefix, int corePoolSize, int maxPoolSize, int queueCapacity) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(corePoolSize);

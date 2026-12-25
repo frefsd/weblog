@@ -1,6 +1,7 @@
 package com.blog.ai.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
@@ -21,6 +22,6 @@ public class ChatRequestDTO {
 
     /** 用户输入的问题文本 */
     @NotBlank(message = "问题不能为空")
+    @Size(max = 1000, message = "问题长度不能超过 1000 个字符")
     private String question;
 }
-

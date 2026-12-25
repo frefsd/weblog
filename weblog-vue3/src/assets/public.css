@@ -1,4 +1,73 @@
-.public-site .wb-page-heading {
+.public-observatory {
+    position: relative;
+    isolation: isolate;
+}
+
+/* 玻璃导航 / 页脚 / 搜索层统一使用观测站令牌，浅色模式保持冷白玻璃 */
+.public-observatory .site-header,
+.public-observatory .site-footer {
+    border-color: var(--wb-glass-line);
+    background: var(--wb-glass-strong);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+html.dark .public-observatory .site-header {
+    border-bottom-color: transparent;
+    background:
+        linear-gradient(var(--wb-glass-strong), var(--wb-glass-strong)) padding-box,
+        linear-gradient(90deg, transparent, rgba(56, 225, 255, 0.32) 28%, rgba(79, 124, 255, 0.22) 68%, transparent) border-box;
+}
+
+html.dark .public-observatory .site-footer {
+    position: relative;
+}
+
+html.dark .public-observatory .site-footer::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(56, 225, 255, 0.3) 26%, rgba(79, 124, 255, 0.24) 62%, transparent);
+    pointer-events: none;
+}
+
+.public-observatory .site-header::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--wb-accent) 24%, var(--wb-cyan) 56%, transparent);
+    opacity: 0.42;
+}
+
+.public-observatory .site-brand {
+    gap: 10px;
+}
+
+.public-observatory .site-brand::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border: 1px solid var(--wb-accent);
+    border-radius: 50%;
+    background: var(--wb-accent-soft);
+    box-shadow: 0 0 0 3px var(--wb-accent-soft), 0 0 12px var(--wb-accent);
+}
+
+.public-observatory .header-link.is-current {
+    background: var(--wb-accent-soft);
+}
+
+.public-observatory .header-icon:hover {
+    background: var(--wb-accent-soft);
+}
+
+.public-observatory .wb-page-heading {
     gap: 12px 24px;
     margin-bottom: clamp(20px, 3vw, 36px);
     padding-bottom: clamp(14px, 2vw, 22px);
@@ -26,6 +95,32 @@
     outline-color: var(--wb-accent);
 }
 
+.public-search-dialog.n-modal .n-card {
+    border: 1px solid var(--wb-glass-line);
+    background: var(--wb-glass-strong);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: var(--wb-shadow);
+}
+
+html.dark .public-search-dialog.n-modal .n-card {
+    border-color: transparent;
+    background:
+        linear-gradient(var(--wb-glass-strong), var(--wb-glass-strong)) padding-box,
+        linear-gradient(135deg, rgba(56, 225, 255, 0.3), rgba(155, 107, 255, 0.22)) border-box;
+}
+
+.public-search-dialog .n-card__content { padding-top: 12px; }
+
+.public-search-dialog .quick-result {
+    border-radius: 8px;
+}
+
+.public-search-dialog .quick-result:hover,
+.public-search-dialog .quick-result:focus-visible {
+    background: var(--wb-accent-soft);
+}
+
 .public-site ::selection,
 .public-search-dialog ::selection {
     background: var(--wb-accent);
@@ -34,4 +129,9 @@
 
 @media (max-width: 760px) {
     .public-site { --wb-header-height: 60px; }
+    .public-observatory .header-nav.is-open {
+        background: var(--wb-glass-strong);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
 }

@@ -4,7 +4,9 @@ import com.blog.dto.ArticleDetailDTO;
 import com.blog.dto.ArticleSearchDTO;
 import com.blog.result.Result;
 import com.blog.service.IArticleService;
+import com.blog.service.ISearchMetaService;
 import com.blog.vo.ArticleFrontendDetailVO;
+import com.blog.vo.SearchMetaVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ArticleController {
 
     private final IArticleService articleService;
+    private final ISearchMetaService searchMetaService;
 
     @Operation(summary = "获取文章详情")
     @PostMapping("/detail")
@@ -33,5 +36,11 @@ public class ArticleController {
     @PostMapping("/search")
     public Result searchArticles(@Valid @RequestBody ArticleSearchDTO dto) {
         return Result.page(articleService.searchArticles(dto));
+    }
+
+    @Operation(summary = "获取搜索元数据（热门词、年份、分类）")
+    @PostMapping("/search/meta")
+    public Result<SearchMetaVO> getSearchMeta() {
+        return Result.ok(searchMetaService.getSearchMeta());
     }
 }

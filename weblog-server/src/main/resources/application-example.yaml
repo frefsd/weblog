@@ -39,44 +39,21 @@ logging:
   file:
     name: logs/weblog.log
 
-# DeepSeek API 配置（AI 游戏 + AI 客服）
-deepseek:
-  api-key: YOUR_DEEPSEEK_API_KEY
-  model-name: deepseek-v4-flash
+spring:
+  ai:
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:unconfigured-placeholder}
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          model: deepseek-chat
+          temperature: 0.7
+          max-tokens: 1024
 
-# JWT配置
-jwt:
-  secret:  # 密钥 自己添加重新生成
-  expiration: 86400000  # 24小时
-
-
-#阿里云OSS
-aliyun:
-  oss:
-    endpoint: YOURSELFENDPOINT
-    bucketName: YOURSELFBUCKETNAME
-    region: YOURSELFREGION
-    access-key-id: YOURSESLACCESS-KEY-ID          # 替换为你的AccessKey ID
-    access-key-secret: YOURSELFACCESS-KEY-SECRET # 替换为你的AccessKey Secret
-    allow-types: jpg,jpeg,png                         # 允许上传的后缀
-
-# swagger文档
-springdoc:
-  swagger-ui:
-    enabled: true
-
-# AI 智能问答配置
 ai:
-  zhipu:
-    api-key: YOUR_ZHIPU_API_KEY
-    model-name: glm-4-flash
-    embedding-model: embedding-3
   chat-memory:
     max-rounds: 5
-  rag:
-    top-k: 3
-  api:
-    timeout-seconds: 30
-  embedding:
-    chunk-size: 500
-    chunk-overlap: 50
+    session-timeout-seconds: 21600
+  quota:
+    global-daily-max: 200
+    ip-daily-max: 30

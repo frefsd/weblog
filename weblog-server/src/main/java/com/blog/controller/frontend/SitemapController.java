@@ -53,6 +53,10 @@ public class SitemapController {
         appendUrl(xml, base + "/category", null, "weekly", "0.8");
         appendUrl(xml, base + "/tag", null, "weekly", "0.8");
         appendUrl(xml, base + "/about", null, "monthly", "0.5");
+        appendUrl(xml, base + "/projects", null, "monthly", "0.7");
+        appendUrl(xml, base + "/series", null, "monthly", "0.7");
+        appendUrl(xml, base + "/now", null, "weekly", "0.6");
+        appendUrl(xml, base + "/dashboard", null, "monthly", "0.5");
 
         // 文章详情
         // 注意：全局配置的 logic-delete-field 是 is_deleted，而实体属性名是 isDeleted，两者不匹配
@@ -71,7 +75,7 @@ public class SitemapController {
         }
 
         xml.append("</urlset>");
-        log.debug("生成 sitemap: {} 个固定页 + {} 篇文章", 5, articles.size());
+        log.debug("生成 sitemap: {} 个固定页 + {} 篇文章", 9, articles.size());
         return xml.toString();
     }
 

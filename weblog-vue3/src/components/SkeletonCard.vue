@@ -32,7 +32,10 @@ defineProps({
     border-top: 0;
 }
 
-.placeholder-cover { aspect-ratio: 1.62; }
+.placeholder-cover { aspect-ratio: 1.62; border-radius: 10px; }
+.placeholder-title,
+.placeholder-description,
+.placeholder-detail { border-radius: 6px; }
 .article-placeholder--lead .placeholder-cover { aspect-ratio: var(--lead-cover-ratio, 3.5); }
 .placeholder-copy { display: grid; gap: 8px; }
 .placeholder-title { width: 72%; height: clamp(20px, 2.4vw, 36px); }

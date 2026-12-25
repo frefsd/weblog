@@ -48,7 +48,7 @@ const vHighlight = {
 .article-content :deep(ul) { list-style: disc; }
 .article-content :deep(ol) { list-style: decimal; }
 .article-content :deep(a) { color: var(--wb-cyan); text-decoration: underline; text-underline-offset: 3px; }
-.article-content :deep(blockquote) { margin: 1.2em 0; padding: 0.76em 1em; border-inline-start: 3px solid var(--wb-accent); background: var(--wb-raised); color: var(--wb-muted); }
+.article-content :deep(blockquote) { margin: 1.2em 0; padding: 0.76em 1em; border: 1px solid var(--wb-line); border-inline-start: 3px solid var(--wb-accent); border-radius: 0 6px 6px 0; background: var(--wb-glass); color: var(--wb-muted); }
 .article-content :deep(blockquote p:last-child) { margin: 0; }
 .article-content :deep(code) { font-family: var(--wb-mono); font-size: 0.9em; }
 .article-content :deep(:not(pre) > code) { color: var(--wb-accent); background: var(--wb-accent-soft); border-radius: 3px; padding: 0.1em 0.3em; }
@@ -63,6 +63,7 @@ const vHighlight = {
     color: var(--wb-code-text);
     line-height: 1.65;
     overflow-wrap: normal;
+    box-shadow: 0 10px 32px rgba(2, 7, 16, 0.28), inset 0 1px 0 rgba(56, 225, 255, 0.06);
 }
 
 .article-content :deep(pre code) { padding: 0; background: transparent; }
@@ -70,6 +71,6 @@ const vHighlight = {
 .article-content :deep(th),
 .article-content :deep(td) { padding: 0.4em 0.7em; border: 1px solid var(--wb-line); }
 .article-content :deep(th) { background: var(--wb-raised); }
-.article-content :deep(img) { display: block; height: auto; max-width: 100%; border-radius: 6px; margin: 1.2em auto; cursor: zoom-in; }
+.article-content :deep(img) { display: block; height: auto; max-width: 100%; border: 1px solid var(--wb-line); border-radius: 8px; margin: 1.2em auto; cursor: zoom-in; box-shadow: var(--wb-shadow); }
 .article-content :deep(hr) { margin: 1.6em 0; border-color: var(--wb-line); }
 </style>

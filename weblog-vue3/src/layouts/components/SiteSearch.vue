@@ -67,14 +67,14 @@ watch(keyword, (value, _, onCleanup) => {
     <n-modal
         :show="modelValue"
         preset="card"
-        title="搜索文章"
+        title="观测站检索"
         class="public-search-dialog"
         style="width: min(560px, calc(100vw - 32px))"
         :mask-closable="true"
         @update:show="emit('update:modelValue', $event)"
         @after-enter="input?.focus()"
     >
-        <form class="search-form" role="search" @submit.prevent="viewResults">
+        <form class="search-form" role="search" aria-label="搜索文章" @submit.prevent="viewResults">
             <n-input ref="input" v-model:value="query" placeholder="输入标题或摘要关键词" aria-label="搜索关键词" maxlength="120" size="large" clearable>
                 <template #prefix><n-icon :component="MagnifyingGlassIcon" /></template>
             </n-input>
@@ -129,17 +129,35 @@ watch(keyword, (value, _, onCleanup) => {
     justify-content: space-between;
     padding: 10px;
     border-radius: 6px;
-    transition: background-color 150ms ease;
+    min-height: 44px;
+    transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .quick-result:hover,
-.quick-result:focus-visible { background: var(--wb-raised); }
-.quick-result svg { width: 16px; height: 16px; flex: none; color: var(--wb-accent); }
+.quick-result:focus-visible { background: var(--wb-accent-soft); }
+.quick-result svg { width: 16px; height: 16px; flex: none; color: var(--wb-accent); opacity: 0.85; }
 .result-text { display: grid; min-width: 0; }
 .result-text strong,
 .result-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result-text small,
 .search-hint { color: var(--wb-muted); }
 .search-hint { padding: 10px 0; }
-.view-results { margin-top: 6px; min-height: 44px; padding: 0 10px; color: var(--wb-accent); font-weight: 650; }
+.view-results {
+    margin-top: 6px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: var(--wb-accent);
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+}
+
+.view-results:hover,
+.view-results:focus-visible { background: var(--wb-accent-soft); }
+
+@media (max-width: 480px) {
+    .search-form { grid-template-columns: minmax(0, 1fr); }
+    .search-form .n-button { width: 100%; }
+}
 </style>

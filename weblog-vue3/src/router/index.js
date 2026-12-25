@@ -20,6 +20,14 @@ const TagArticleList = () => import('@/pages/frontend/tag-article-list.vue')
 const ArchiveList = () => import('@/pages/frontend/archive-list.vue')
 const SearchResults = () => import('@/pages/frontend/search-results.vue')
 const AiChat = () => import('@/pages/frontend/ai-chat.vue')
+const Projects = () => import('@/pages/frontend/projects.vue')
+const Now = () => import('@/pages/frontend/now.vue')
+const Series = () => import('@/pages/frontend/series.vue')
+const Dashboard = () => import('@/pages/frontend/dashboard.vue')
+const ReadingList = () => import('@/pages/frontend/reading-list.vue')
+const AdminProjectList = () => import('@/pages/admin/project-list.vue')
+const AdminNowList = () => import('@/pages/admin/now-list.vue')
+const AdminSeriesList = () => import('@/pages/admin/series-list.vue')
 
 const routes = [
     {
@@ -56,6 +64,24 @@ const routes = [
             component: AdminBlogSetting,
             meta: {
                 title: '博客设置'
+            }
+        }, {
+            path: '/admin/project/list',
+            component: AdminProjectList,
+            meta: {
+                title: '星图项目'
+            }
+        }, {
+            path: '/admin/now/list',
+            component: AdminNowList,
+            meta: {
+                title: '观测日志'
+            }
+        }, {
+            path: '/admin/series/list',
+            component: AdminSeriesList,
+            meta: {
+                title: '系列专栏'
             }
         }, {
             path: '/admin/monitor/log',
@@ -151,6 +177,41 @@ const routes = [
         component: SearchResults,
         meta: {
             title: '搜索结果'
+        },
+    },
+    {
+        path: '/projects',
+        component: Projects,
+        meta: {
+            title: '星图项目'
+        },
+    },
+    {
+        path: '/now',
+        component: Now,
+        meta: {
+            title: '观测日志'
+        },
+    },
+    {
+        path: '/series',
+        component: Series,
+        meta: {
+            title: '系列专栏'
+        },
+    },
+    {
+        path: '/dashboard',
+        component: Dashboard,
+        meta: {
+            title: '观测台'
+        },
+    },
+    {
+        path: '/reading-list',
+        component: ReadingList,
+        meta: {
+            title: '稍后读'
         },
     },
     {
